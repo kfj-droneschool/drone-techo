@@ -33,6 +33,19 @@ button{cursor:pointer}
 header.top{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 18px;position:sticky;top:0;z-index:5}
 .top .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}.brand .kfjlogo{width:44px;height:44px;border-radius:8px;border:1px solid rgba(230,205,146,.45);flex:0 0 auto}
+#gate{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#0B1F3A 0%,#12325E 60%,#1A4C8C 100%);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+#gate[hidden]{display:none}
+#gate .gbox{width:100%;max-width:360px;text-align:center}
+#gate img{width:76px;height:76px;border-radius:12px;border:1px solid rgba(230,205,146,.5)}
+#gate h2{font:700 26px/1.3 var(--serif);letter-spacing:.1em;margin:14px 0 4px}
+#gate .gsub{color:#E6CD92;font-size:12px;letter-spacing:.18em;margin:0}
+#gate .gtxt{font-size:15px;line-height:1.8;margin:22px 0 14px;color:rgba(255,255,255,.92)}
+#gate input{width:100%;min-height:56px;border-radius:12px;border:1px solid rgba(230,205,146,.6);background:#fff;color:#0B1F3A;font:700 24px var(--sans);letter-spacing:.3em;text-align:center;padding:8px 12px}
+#gate button{width:100%;min-height:54px;margin-top:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#E6CD92,#B8975A);color:#0B1F3A;font:700 17px var(--sans);letter-spacing:.12em;cursor:pointer}
+#gate .gmsg{min-height:1.6em;color:#FFB4A0;font-size:14px;margin:10px 0 0}
+#gate .gfoot{font-size:12.5px;line-height:1.7;color:rgba(255,255,255,.75);margin:18px 0 0}
+#gate .gfoot a{color:#E6CD92}
+body.gated{overflow:hidden}
 .brand small{display:block;font-size:12px;opacity:.72;letter-spacing:.18em}
 .brand h1{margin:2px 0 0;font:700 clamp(21px,6vw,28px)/1.1 var(--serif);letter-spacing:.1em;white-space:nowrap}
 .top .ac{font-size:13px;text-align:right;opacity:.9;line-height:1.35}
@@ -211,9 +224,12 @@ nav.tabs a.on svg{opacity:1;background:color-mix(in srgb,var(--c) 14%,transparen
 nav.tabs a.on:after{display:none}
 a.btn{color:inherit;text-decoration:none}a.btn.pri{color:#fff}
 @media(hover:hover){.btn,.chip,.list .rowbtn{transition:transform .15s,box-shadow .15s,background-color .15s}.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(11,31,58,.5)}.list .rowbtn:hover{background:var(--accbg)}}
+@media(max-width:430px){.brand{gap:8px}.brand .kfjlogo{width:34px;height:34px;border-radius:6px}.brand small{letter-spacing:.08em;font-size:11px}.brand h1{letter-spacing:.02em;font-size:20px}.top .ac{font-size:10.5px}.top .ac b{font:700 12px var(--sans);letter-spacing:0}.top .side{gap:8px}}
+.brand{flex:0 0 auto}.top .side{min-width:0;flex:1 1 auto;justify-content:flex-end}.top .ac{min-width:0}.top .ac b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 </style>
 </head>
 <body>
+<div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTtl"><div class="gbox"><img src="kfj-logo.png" alt="KFJドローンスクールのロゴ" width="76" height="76"><h2 id="gateTtl">ドローン手帳</h2><p class="gsub">KFJ ドローンスクール</p><p class="gtxt">KFJドローンスクールの飛行日誌アプリです。<br>合言葉を入れてください（はじめの1回だけです）。<br>受講生には講習でお伝えしています。</p><input id="gateIn" type="password" inputmode="numeric" autocomplete="off" aria-label="合言葉"><button type="button" id="gateGo">開く</button><p class="gmsg" id="gateMsg" role="alert"></p><p class="gfoot">合言葉を知りたい方は、KFJドローンスクールのお問い合わせフォームからメールでお知らせください。<br><a href="https://droneschool.kofuji.co.jp/contact/" target="_blank" rel="noopener">お問い合わせフォームを開く</a></p></div></div>
 <header class="top"><div class="row">
 <div class="brand"><img class="kfjlogo" src="kfj-logo.png" alt="KFJドローンスクールのロゴ" width="44" height="44"><div><small>KFJ ドローンスクール</small><h1>ドローン手帳</h1></div></div>
 <div class="side"><div class="ac" id="hdrAc"></div><a class="gear" href="#setup" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></a></div>
@@ -985,6 +1001,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="qAddr
 /* オフラインで動くようにする（ホームページに置いたとき） */
 if("serviceWorker" in navigator&&!inClaude&&window.isSecureContext){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 route();
+/* ========== 合言葉（受講生向け。はじめの1回だけ聞く。合言葉そのものは書かず、ハッシュだけを置く） ========== */
+const GATE_H="e7ce4df8b3f6aca8883ace0481a8d18b343fb3e6437d8c2897466cfc1e8e53af",GATE_K="kfj-techo-gate";
+async function gateHash(s){const t=String(s||"").normalize("NFKC").replace(/\s+/g,"");const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kfj-drone-techo:"+t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+function gateOk(){try{return localStorage.getItem(GATE_K)==="ok"}catch(e){return false}}
+function gate(){if(gateOk()||!(window.crypto&&crypto.subtle))return;const g=$("#gate"),inp=$("#gateIn");g.hidden=false;document.body.classList.add("gated");
+ const go=async()=>{let h="";try{h=await gateHash(inp.value)}catch(e){}if(h===GATE_H){try{localStorage.setItem(GATE_K,"ok")}catch(e){}g.hidden=true;document.body.classList.remove("gated")}else{$("#gateMsg").textContent="合言葉が違います。もう一度入れてください。";inp.select()}};
+ $("#gateGo").addEventListener("click",go);inp.addEventListener("keydown",e=>{if(e.key==="Enter")go()});setTimeout(()=>inp.focus(),60)}
+gate();
 }
 </script>
 </body>
