@@ -1,5 +1,5 @@
 // 電波のない現場でも開けるように、画面のファイルを端末にしまっておく
-const CACHE = "kfj-flightlog-v11";
+const CACHE = "kfj-flightlog-v12";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./kfj-logo.png"];
 
 self.addEventListener("install", e => {
@@ -16,6 +16,24 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   // 地図・住所・天気の問い合わせは、いつも新しいものを使うので端末にしまわない
   if (url.hostname.endsWith("gsi.go.jp") || url.hostname.endsWith("jma.go.jp") || url.hostname.endsWith("google.com")) return;
+  // 画面そのもの（index.html）は、まず新しい版を取りに行く。電波が無い・遅い（3.5秒）ときだけ、端末にしまった版を出す
+  const isPage = req.mode === "navigate" || (url.origin === self.location.origin && /\/(index\.html)?$/.test(url.pathname));
+  if (isPage) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const res = await Promise.race([
+          fetch(url.origin + url.pathname, { cache: "no-store", credentials: "same-origin" }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), 3500))
+        ]);
+        if (res && res.ok) { cache.put(req, res.clone()); cache.put("./index.html", res.clone()); }
+        return res;
+      } catch (err) {
+        return (await caches.match(req, { ignoreSearch: true })) || (await caches.match("./index.html")) || Response.error();
+      }
+    })());
+    return;
+  }
   // 自分のファイルと文字（フォント）は、まず端末から出し、裏で新しくする
   e.respondWith(
     caches.match(req, { ignoreSearch: url.origin === self.location.origin }).then(hit => {
