@@ -1,5 +1,5 @@
 // 電波のない現場でも開けるように、画面のファイルを端末にしまっておく
-const CACHE = "kfj-flightlog-v12";
+const CACHE = "kfj-flightlog-v13";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./kfj-logo.png"];
 
 self.addEventListener("install", e => {
