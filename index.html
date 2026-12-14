@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>KFJ ドローン手帳</title>
+<meta name="claude:search" content="スマホで使うドローンの手帳。飛行前の場所の確認（人口集中地区・空港周辺・日の出日の入り・天気と風・落下距離）、飛行計画の通報の下書き、許可書や技能証明の期限管理、離陸・着陸のボタンで付ける飛行日誌、日常点検と点検整備の記録。国の様式の形のPDFとExcel・CSVを書き出せる。記録は端末の中だけに保存する。">
+<meta name="theme-color" content="#0B1F3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ドローン手帳">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--navy:#0B1F3A;--navy2:#132B4F;--blue:#1D5FBF;--tint:light-dark(#EEF3FA,#13233D);
+--bg:light-dark(#FFFFFF,#08111F);--panel:light-dark(#F6F8FB,#0E1A2D);--card:light-dark(#FFFFFF,#0E1A2D);
+--ink:light-dark(#0E1726,#E9EEF6);--mute:light-dark(#5A6577,#9AA7BA);--line:light-dark(#DCE2EA,#22314A);
+--ok:light-dark(#17704A,#4CC38A);--okbg:light-dark(#EAF6F0,#10291F);--ng:light-dark(#B42318,#FF7A6E);--ngbg:light-dark(#FDEDEC,#2E1414);
+--land:#A8321C;--serif:"Shippori Mincho","Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+--sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip;letter-spacing:.02em}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header.top{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 18px;position:sticky;top:0;z-index:5}
+.top .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand .kfjlogo{width:44px;height:44px;border-radius:8px;border:1px solid rgba(230,205,146,.45);flex:0 0 auto}
+.brand small{display:block;font-size:12px;opacity:.72;letter-spacing:.18em}
+.brand h1{margin:2px 0 0;font:700 clamp(21px,6vw,28px)/1.1 var(--serif);letter-spacing:.1em;white-space:nowrap}
+.top .ac{font-size:13px;text-align:right;opacity:.9;line-height:1.35}
+.top .ac b{display:block;font:700 15px var(--serif);letter-spacing:.06em}
+main{max-width:760px;margin:0 auto;padding:18px 16px calc(110px + env(safe-area-inset-bottom))}
+section.view{display:none}section.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 16px}
+.card h2{font:700 19px/1.3 var(--serif);margin:0 0 14px;letter-spacing:.08em;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 small{font:500 13px var(--sans);color:var(--mute);letter-spacing:.04em}
+.lbl{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px;letter-spacing:.06em}
+.lbl:first-child{margin-top:0}
+select,input[type=text],input[type=date],input[type=time],input[type=datetime-local],input[type=number],textarea{width:100%;min-height:54px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:12px 14px;font-size:17px}
+textarea{min-height:84px;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:16px}
+.chip.more{border-style:dashed;color:var(--mute)}
+.pick{display:flex;width:100%;min-height:54px;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 14px;text-align:left;font-size:16px}
+.pick i{font-style:normal;color:var(--blue);font-size:14px;flex:none;letter-spacing:.1em}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:#2B5CA8;border-color:#2B5CA8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 20px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:17px;font-weight:600;letter-spacing:.08em}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme=dark] .btn.pri{background:#2B5CA8;border-color:#2B5CA8}
+.btn.wide{width:100%}
+.btn.sm{min-height:48px;font-size:15px;padding:8px 14px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--blue)}
+.btn.danger{color:var(--ng)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btns .btn{flex:1 1 140px}
+.big{width:100%;min-height:96px;border:0;border-radius:12px;font:800 34px/1 var(--serif);letter-spacing:.5em;padding-left:.5em;color:#fff;background:var(--navy);box-shadow:0 10px 24px -14px rgba(11,31,58,.7)}
+:root[data-theme=dark] .big{background:#2B5CA8}
+.big.land{background:var(--land)}
+.big small{display:block;font:500 14px var(--sans);letter-spacing:.12em;margin-top:10px;opacity:.85;padding:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:18px;padding-top:14px;text-align:center}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font:700 26px/1.2 var(--serif);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.timer{text-align:center;padding:10px 0 4px}
+.timer .t{font:800 72px/1 var(--serif);letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--navy)}
+:root[data-theme=dark] .timer .t{color:#E9EEF6}
+.timer .s{color:var(--mute);margin-top:10px;font-size:15px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--land);letter-spacing:.2em;font-weight:700}
+.live:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--land);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.live:before{animation:none}}
+.note{background:var(--tint);border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.6}
+.note.warn{background:var(--ngbg);color:var(--ink)}
+.note b{font-weight:700}
+.loc{display:flex;gap:8px;margin-top:8px}
+.loc input{flex:1}
+.loc .btn{flex:none;min-width:96px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sugg button{min-height:44px;padding:8px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--bg);font-size:14px;text-align:left}
+.items{border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item b{display:block;font-weight:600;font-size:17px}
+.item span{display:block;font-size:13px;color:var(--mute);line-height:1.45}
+.res{min-width:104px;min-height:56px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;letter-spacing:.1em}
+.res[data-v="正常"]{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.res[data-v="異常"]{background:var(--ngbg);border-color:var(--ng);color:var(--ng)}
+.item .rm{grid-column:1/-1}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);margin-bottom:14px}
+.seg button{min-height:52px;border:0;background:transparent;font-size:15px;font-weight:600;letter-spacing:.06em}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .rowbtn{display:grid;box-sizing:border-box;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;background:none;border:0;padding:14px 2px;min-height:64px}
+.rowbtn .d{font:700 16px var(--serif);letter-spacing:.05em}
+.rowbtn .m{grid-column:1;color:var(--mute);font-size:14px;line-height:1.5}
+.rowbtn .r{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font:700 20px var(--serif);font-variant-numeric:tabular-nums}
+.rowbtn .r small{display:block;font:500 12px var(--sans);color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:22px 0;font-size:15px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px;color:var(--mute);vertical-align:2px}
+.tag.ng{border-color:var(--ng);color:var(--ng)}
+.check{display:flex;align-items:center;gap:12px;min-height:52px;font-size:16px}
+.check input{width:26px;height:26px;accent-color:var(--navy)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;color:var(--mute);text-decoration:none;font-size:13px;letter-spacing:.1em;font-weight:600}
+nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a.on{color:var(--navy)}
+:root[data-theme=dark] nav.tabs a.on{color:#8FB6F5}
+nav.tabs a.on:after{content:"";width:22px;height:2px;background:currentColor;margin-top:1px}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,12,24,.55)}
+dialog .dh{background:var(--navy);color:#fff;padding:16px 20px;font:700 19px var(--serif);letter-spacing:.08em;position:sticky;top:0;z-index:1}
+dialog .db{padding:18px 20px 22px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;border-radius:10px;padding:12px 16px;display:none;gap:14px;align-items:center;z-index:20;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);max-width:calc(100vw - 24px);font-size:15px}
+.toast.on{display:flex}
+.toast button{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;min-height:40px;padding:4px 12px;flex:none}
+.foot{font-size:13px;color:var(--mute);line-height:1.7;margin-top:8px}
+.foot a{color:var(--blue)}
+.kv{display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 10px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.hr{height:1px;background:var(--line);margin:16px 0}
+.dur{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:4px}
+.dur span{color:var(--mute);font-size:14px;letter-spacing:.1em}
+.dur b{font:800 40px/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--navy)}
+:root[data-theme=dark] .dur b{color:#E9EEF6}
+dialog .dh:focus{outline:none}
+.prog{font-size:14px;color:var(--mute);margin-top:10px;min-height:1.4em}
+.top .side{display:flex;align-items:flex-end;gap:14px}
+.gear{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);color:#fff;flex:none}
+.gear svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.map{position:relative;height:320px;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#E6EBF0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.map .lay{position:absolute;inset:0;transform-origin:50% 50%}
+.map img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.map img.ov{opacity:.5}
+.map svg.air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map .cross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none}
+.map .zm{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.map .zm button{width:48px;height:48px;border-radius:8px;border:1px solid #C9D2DD;background:#fff;color:#0E1726;font-size:22px;font-weight:600;line-height:1}
+.map .zm button.t{font-size:12px;letter-spacing:.04em}
+.map .lg{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);color:#0E1726;font-size:12px;border-radius:6px;padding:5px 8px;line-height:1.6}
+.map .lg i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.map .attr{position:absolute;right:4px;bottom:3px;font-size:10px;color:#333;background:rgba(255,255,255,.8);padding:0 5px;border-radius:3px}
+.map .off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#5A6577;font-size:14px;background:#EEF1F5}
+.vd{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:1px solid var(--line);align-items:start}
+.vd:last-child{border-bottom:0}
+.vd .mk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 16px var(--sans)}
+.mk.ok{background:var(--okbg);color:var(--ok)}.mk.ng{background:var(--ngbg);color:var(--ng)}.mk.q{background:var(--tint);color:var(--blue)}
+.vd b{display:block;font-size:16px}.vd span{display:block;font-size:14px;color:var(--mute);line-height:1.55}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table.wx{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;width:100%}
+.wx th{font-weight:600;color:var(--mute);font-size:12px;text-align:center;padding:6px 8px;border-bottom:1px solid var(--line)}
+.wx td{text-align:center;padding:9px 8px;border-bottom:1px solid var(--line)}
+.wx td:first-child,.wx th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.wx td.hot{color:var(--ng);font-weight:700}
+.badge{display:inline-block;font:700 12px/1.6 var(--sans);border-radius:4px;padding:1px 8px;letter-spacing:.04em;white-space:nowrap}
+.badge.ng{background:var(--ngbg);color:var(--ng)}.badge.warn{background:light-dark(#FFF4DE,#33270F);color:light-dark(#8A5300,#F2B65A)}.badge.ok{background:var(--okbg);color:var(--ok)}.badge.mute{background:var(--tint);color:var(--mute)}
+.thumb{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff}
+.att{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.att .nm{font-size:14px;color:var(--mute);flex:1 1 160px}
+.big.alt{background:var(--card);color:var(--navy);border:1px solid var(--navy);box-shadow:none;font-size:22px;letter-spacing:.2em;min-height:72px}
+:root[data-theme=dark] .big.alt{color:#E9EEF6;border-color:#8FB6F5}
+.copybox{width:100%;min-height:220px;font-size:14px;line-height:1.7}
+.sect{font:700 15px var(--serif);letter-spacing:.1em;color:var(--mute);margin:22px 0 4px}
+@media(max-width:380px){.grid2{grid-template-columns:minmax(0,1fr)}.timer .t{font-size:60px}}
+/* 色：画面ごとに色を分け、金の細線で締める */
+:root{--gold:#C9A24A;--acc:var(--blue);--acc2:var(--navy);--accbg:var(--tint)}
+body[data-tab=plan]{--acc:light-dark(#1C7CD6,#5BA8F0);--acc2:light-dark(#0B4FA8,#8FC3F7);--accbg:light-dark(#E7F1FC,#0F2340)}
+body[data-tab=check]{--acc:light-dark(#138A5E,#3CC98F);--acc2:light-dark(#0B6444,#7FDDB4);--accbg:light-dark(#E4F4EC,#0E2A20)}
+body[data-tab=fly]{--acc:light-dark(#D9542B,#FF8A5C);--acc2:light-dark(#A63A17,#FFB394);--accbg:light-dark(#FDEDE6,#331A10)}
+body[data-tab=log]{--acc:light-dark(#4B4BC8,#9494F7);--acc2:light-dark(#2F2F96,#BDBDFB);--accbg:light-dark(#ECECFB,#1C1C3D)}
+body[data-tab=docs]{--acc:light-dark(#B8801A,#E6B652);--acc2:light-dark(#86590B,#F2D08A);--accbg:light-dark(#FBF2DF,#33270F)}
+body{background:linear-gradient(180deg,var(--accbg) 0,var(--panel) 420px) no-repeat,var(--panel)}
+header.top{background:linear-gradient(120deg,#0B1F3A 0%,#12325E 55%,#1A4C8C 100%);box-shadow:inset 0 -3px 0 var(--acc),0 8px 20px -14px rgba(11,31,58,.8)}
+header.top:after{content:"";position:absolute;left:0;right:0;bottom:3px;height:1px;background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold) 80%,transparent);opacity:.8}
+.brand small{color:var(--gold);opacity:1}
+.card{box-shadow:0 10px 24px -18px rgba(11,31,58,.45);border-color:light-dark(#E2E8F0,#22314A)}
+.card h2{border-left:4px solid var(--acc);padding-left:12px;margin-left:-2px}
+.btn.pri,:root[data-theme=dark] .btn.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;box-shadow:0 8px 18px -12px var(--acc)}
+.btn.ghost{color:var(--acc)}
+.big,:root[data-theme=dark] .big{background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 14px 28px -16px var(--acc)}
+.big.land,:root[data-theme=dark] .big.land{background:linear-gradient(135deg,#C2361A,#8E2410)}
+.big.alt,:root[data-theme=dark] .big.alt{background:var(--card);color:var(--acc2);border-color:var(--acc)}
+.chip[aria-pressed=true],:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg button[aria-pressed=true]{background:var(--acc)}
+.pick i{color:var(--acc)}
+.stats b,.rowbtn .r{color:var(--acc2)}
+.timer .t,.dur b,:root[data-theme=dark] .timer .t,:root[data-theme=dark] .dur b{color:var(--acc2)}
+.live,.live:before{color:var(--acc)}.live:before{background:var(--acc)}
+.note{background:var(--accbg);border-left:3px solid var(--acc)}
+.note.warn{border-left-color:var(--ng)}
+.sect{color:var(--acc2)}
+.check input{accent-color:var(--acc)}
+dialog .dh{background:linear-gradient(120deg,#0B1F3A,#1A4C8C);box-shadow:inset 0 -2px 0 var(--gold)}
+:focus-visible{outline-color:var(--acc)}
+nav.tabs a[data-v=plan]{--c:light-dark(#1C7CD6,#5BA8F0)}nav.tabs a[data-v=check]{--c:light-dark(#138A5E,#3CC98F)}nav.tabs a[data-v=fly]{--c:light-dark(#D9542B,#FF8A5C)}nav.tabs a[data-v=log]{--c:light-dark(#4B4BC8,#9494F7)}nav.tabs a[data-v=docs]{--c:light-dark(#B8801A,#E6B652)}
+nav.tabs a svg{color:var(--c);opacity:.55}
+nav.tabs a.on,:root[data-theme=dark] nav.tabs a.on{color:var(--c)}
+nav.tabs a.on svg{opacity:1;background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:999px;padding:3px 12px;width:48px;height:30px;box-sizing:border-box}
+nav.tabs a.on:after{display:none}
+a.btn{color:inherit;text-decoration:none}a.btn.pri{color:#fff}
+@media(hover:hover){.btn,.chip,.list .rowbtn{transition:transform .15s,box-shadow .15s,background-color .15s}.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(11,31,58,.5)}.list .rowbtn:hover{background:var(--accbg)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+<div class="brand"><img class="kfjlogo" src="kfj-logo.png" alt="KFJドローンスクールのロゴ" width="44" height="44"><div><small>KFJ ドローンスクール</small><h1>ドローン手帳</h1></div></div>
+<div class="side"><div class="ac" id="hdrAc"></div><a class="gear" href="#setup" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></a></div>
+</div></header>
+
+<main>
+<div id="storeWarn"></div>
+
+<section class="view" id="v-plan"></section>
+<section class="view" id="v-fly"></section>
+<section class="view" id="v-check"></section>
+<section class="view" id="v-maint"></section>
+<section class="view" id="v-log"></section>
+<section class="view" id="v-docs"></section>
+<section class="view" id="v-setup"></section>
+</main>
+
+<nav class="tabs" id="tabs">
+<a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>計画</a>
+<a href="#check" data-v="check"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>点検</a>
+<a href="#fly" data-v="fly"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>飛行</a>
+<a href="#log" data-v="log"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>記録</a>
+<a href="#docs" data-v="docs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M14 10h4M14 13.5h4"/></svg>資料</a>
+</nav>
+
+<dialog id="dlg"><div class="dh" id="dlgH" tabindex="-1"></div><div class="db" id="dlgB"></div></dialog>
+<div class="toast" id="toast"><span id="toastT"></span><button type="button" id="toastB">元に戻す</button></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<input type="file" id="attIn" accept="image/*,application/pdf" hidden>
+
+<script>
+{
+/* ========== 定数（国の要領に合わせた項目） ========== */
+const PURPOSES=["空撮","報道取材","警備","農林水産業","測量","環境調査","設備メンテナンス","インフラ点検・保守","資材管理","輸送・宅配","自然観測","事故・災害","趣味","研究開発","訓練","その他"];
+const SPECIALS=["空港等周辺","地表又は水面から150m以上","人口集中地区（DID）上空","夜間","目視外","人又は物件から30m未満","催し場所上空","危険物輸送","物件投下"];
+const ITEMS=[["機体全般","機器の取り付け状態（ネジ、コネクタ、ケーブル等）"],["プロペラ","外観、損傷、ゆがみ"],["フレーム","外観、損傷、ゆがみ"],["通信系統","機体と操縦装置の通信品質の健全性"],["推進系統","モーター又は発動機の健全性"],["電源系統","機体及び操縦装置の電源の健全性"],["自動制御系統","飛行制御装置の健全性"],["操縦装置","外観、スティックの健全性、スイッチの健全性"],["バッテリー、燃料","バッテリーの充電状況、残燃料表示機能の健全性"]];
+const KINDS=["回転翼航空機（マルチローター）","回転翼航空機（ヘリコプター）","飛行機","滑空機","飛行船"];
+const KEY="kfj-flightlog-v1";
+const inClaude=!!(window.claude&&window.claude.use);
+
+/* ========== 保存 ========== */
+const blank=()=>({v:2,aircraft:[],pilots:[],purposes:PURPOSES.slice(),places:[],permits:[],flights:[],defects:[],checks:[],maint:[],docs:[],plans:[],prefs:{wind:5},active:null,last:{},lastBackup:0});
+const DOCTYPES=["保険","民間資格","リモートIDの届出","機体認証書","その他"];
+let storeOk=true,S;
+try{const raw=localStorage.getItem(KEY);S=raw?Object.assign(blank(),JSON.parse(raw)):blank();localStorage.setItem(KEY+"-probe","1");localStorage.removeItem(KEY+"-probe")}catch(e){storeOk=false;S=S||blank()}
+function save(){if(!storeOk)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storeOk=false;renderWarn()}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ========== 小道具 ========== */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const p2=n=>String(n).padStart(2,"0");
+const dstr=t=>{const d=new Date(t);return d.getFullYear()+"/"+p2(d.getMonth()+1)+"/"+p2(d.getDate())};
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())};
+const dtl=t=>ymd(t)+"T"+hm(t);
+const fromDtl=s=>{if(!s)return NaN;const[a,b]=s.split("T");const[y,m,d]=a.split("-").map(Number);const[h,mi]=(b||"0:0").split(":").map(Number);return new Date(y,m-1,d,h,mi).getTime()};
+const fromYmd=s=>{if(!s)return NaN;const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d,12).getTime()};
+const today=()=>ymd(Date.now());
+const hmm=min=>{min=Math.max(0,Math.round(min||0));return Math.floor(min/60)+":"+p2(min%60)};
+const mins=(a,b)=>{const m=Math.round((b-a)/60000);return b>a&&m<1?1:Math.max(0,m)};
+const sameDay=(a,b)=>ymd(a)===ymd(b);
+const byId=(arr,id)=>arr.find(x=>x.id===id);
+const acName=a=>a?(a.reg+(a.nick?"（"+a.nick+"）":"")):"";
+function bump(list,val){if(!val)return;const i=list.indexOf(val);if(i>=0)list.splice(i,1);list.unshift(val)}
+function usePlace(name,lat,lon){if(!name)return;let p=S.places.find(x=>x.name===name);if(!p){p={id:uid(),name,n:0};S.places.push(p)}p.n=(p.n||0)+1;p.t=Date.now();if(lat!=null){p.lat=lat;p.lon=lon}}
+const placesSorted=()=>S.places.slice().sort((a,b)=>(b.t||0)-(a.t||0));
+
+/* 総飛行時間（機体ごとに、はじめの総飛行時間＋その飛行までの合計） */
+function totals(acId){const a=byId(S.aircraft,acId);let t=a?(+a.base||0):0;const m={};S.flights.filter(f=>f.ac===acId).sort((x,y)=>x.off-y.off).forEach(f=>{t+=f.min;m[f.id]=t});return{map:m,total:t}}
+
+/* ========== 画面の切り替え ========== */
+const VIEWS=["plan","fly","check","maint","log","docs","setup"];const TABOF={maint:"log",setup:"docs"};
+function route(){let v=(location.hash||"#fly").slice(1);if(!VIEWS.includes(v))v="fly";VIEWS.forEach(x=>{$("#v-"+x).classList.toggle("on",x===v)});document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===(TABOF[v]||v)));document.body.dataset.tab=TABOF[v]||v;R[v]();renderHdr();window.scrollTo(0,0)}
+function cur(){return(location.hash||"#fly").slice(1)}
+function rerender(){const v=VIEWS.includes(cur())?cur():"fly";R[v]();renderHdr()}
+window.addEventListener("hashchange",route);
+
+function renderHdr(){const a=byId(S.aircraft,S.last.ac)||S.aircraft[0];$("#hdrAc").innerHTML=a?`<span>使用機体</span><b>${esc(a.reg)}</b>`:""}
+function renderWarn(){let h="";if(!storeOk)h=`<div class="note warn" style="margin-bottom:16px"><b>この画面では記録が残りません。</b>閉じる前に「記録」の「バックアップを書き出す」で保存してください。</div>`;else if(cur()==="log"&&S.flights.length&&(!S.lastBackup||Date.now()-S.lastBackup>14*864e5))h=`<div class="note" style="margin-bottom:16px">記録はこのスマホの中だけにあります。<b>2週間に1回</b>、「記録」からバックアップを書き出すと安心です。</div>`;$("#storeWarn").innerHTML=h}
+
+/* ========== 飛行 ========== */
+const R={};
+let draft={},showAllPur=false,showSp=false;
+function ensureDraft(){const L=S.last;draft.ac=draft.ac||L.ac||(S.aircraft[0]||{}).id;draft.pilot=draft.pilot||L.pilot||(S.pilots[0]||{}).id;if(draft.purpose==null)draft.purpose=L.purpose||"";if(!draft.special)draft.special=(L.special||[]).slice();if(draft.permit==null)draft.permit=L.permit||"";if(draft.route==null)draft.route="";if(draft.from==null)draft.from=L.from||""}
+function opts(arr,sel,label){return arr.map(x=>`<option value="${esc(x.id)}"${x.id===sel?" selected":""}>${esc(label(x))}</option>`).join("")}
+R.fly=function(){const el=$("#v-fly");renderWarn();
+ if(!S.aircraft.length||!S.pilots.length){el.innerHTML=`<div class="card"><h2>はじめに</h2><p style="margin:0 0 10px">機体と操縦者を1回だけ登録すると、次からは選ぶだけで記録できます。</p><div class="btns"><button class="btn pri" data-act="addAc">機体を登録</button><button class="btn" data-act="addPilot">操縦者を登録</button></div><div class="hr"></div><p class="foot" style="margin:0 0 8px">まず試したいときは、見本の機体・操縦者・記録を入れられます（あとで消せます）。</p><button class="btn wide" data-act="sample">見本で試す</button></div>`;return}
+ if(S.active){const A=S.active,ac=byId(S.aircraft,A.ac),pl=byId(S.pilots,A.pilot);
+  el.innerHTML=`<div class="card"><div style="text-align:center"><span class="live">飛行中</span></div><div class="timer"><div class="t" id="tm">0:00</div><div class="s">離陸 ${hm(A.off)}　・　${esc(A.from||"場所未入力")}</div></div><div class="kv" style="margin:14px 0 18px"><dt>機体</dt><dd>${esc(acName(ac))}</dd><dt>操縦者</dt><dd>${esc(pl?pl.name:"")}</dd><dt>目的</dt><dd>${esc(A.purpose||"—")}</dd>${A.special.length?`<dt>特定飛行</dt><dd>${esc(A.special.join("、"))}</dd>`:""}</div><button class="big land" data-act="land">着陸<small>押した時刻を着陸時刻にします</small></button><div class="btns"><button class="btn ghost" data-act="cancelFly">離陸を取り消す</button></div></div>`;tick();return}
+ ensureDraft();const tt=totals(draft.ac);const todayN=S.flights.filter(f=>f.ac===draft.ac&&sameDay(f.off,Date.now())).length;
+ const checked=S.checks.some(c=>c.ac===draft.ac&&c.date===today());
+ const purp=S.purposes;const perms=S.permits;
+ el.innerHTML=`${flyAlerts()}${checked?"":`<div class="note" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>この機体の<b>今日の日常点検</b>がまだです。</span><a class="btn sm pri" href="#check" style="text-decoration:none;flex:none">点検する</a></div>`}
+ <div class="card"><h2>今回の飛行<small>前回の内容を入れてあります</small></h2>
+ <label class="lbl" for="fAc">機体（登録記号）</label><select id="fAc" data-f="ac">${opts(S.aircraft,draft.ac,acName)}</select>
+ <label class="lbl" for="fPl">操縦者</label><select id="fPl" data-f="pilot">${opts(S.pilots,draft.pilot,p=>p.name+(p.lic?"（技能証明あり）":""))}</select>${expWarn(byId(S.pilots,draft.pilot),"licUntil","技能証明")}
+ <span class="lbl">飛行の目的</span><div class="chips" data-chips="purpose">${(showAllPur?purp:purp.slice(0,6).concat(draft.purpose&&purp.indexOf(draft.purpose)>5?[draft.purpose]:[])).map(p=>`<button type="button" class="chip" aria-pressed="${draft.purpose===p}" data-v="${esc(p)}">${esc(p)}</button>`).join("")}${showAllPur?"":`<button type="button" class="chip more" data-act="morePur">ほかの目的 …</button>`}</div>
+ <span class="lbl">特定飛行</span><button type="button" class="pick" data-act="toggleSp" aria-expanded="${showSp}"><span>${draft.special.length?esc(draft.special.join("、")):"なし（特定飛行ではない）"}</span><i>${showSp?"閉じる":"選ぶ"}</i></button>
+ ${showSp?`<div class="chips" data-chips="special" style="margin-top:10px">${SPECIALS.map(p=>`<button type="button" class="chip" aria-pressed="${draft.special.includes(p)}" data-v="${esc(p)}">${esc(p)}</button>`).join("")}</div>`:""}
+ ${draft.special.length?`<label class="lbl" for="fPm">許可・承認の番号</label><select id="fPm" data-f="permit"><option value="">（なし・不要）</option>${perms.map(p=>`<option${p.no===draft.permit?" selected":""}>${esc(p.no)}</option>`).join("")}</select>${perms.length?"":`<p class="foot">番号は「資料」で登録すると選べます。</p>`}${expWarn(S.permits.find(p=>p.no===draft.permit),"until","この許可・承認")}`:""}
+ <label class="lbl" for="fFrom">離陸場所</label>
+ <div class="loc"><input type="text" id="fFrom" data-f="from" value="${esc(draft.from)}" placeholder="例：〇〇県〇〇市〇〇町 〇〇運動場" list="dlPlaces" autocomplete="off"><button class="btn" data-act="geo" data-target="fFrom">現在地</button></div>
+ <div class="sugg" id="geoSugg"></div>
+ <label class="lbl" for="fRoute">経路・経由地（任意）</label><input type="text" id="fRoute" data-f="route" value="${esc(draft.route)}" placeholder="例：離陸地点の周辺を周回">
+ <div style="margin-top:22px"><button class="big" data-act="takeoff">離陸<small>押した時刻を離陸時刻にします</small></button></div>
+ <div class="stats"><div><b>${hmm(tt.total)}</b><span>総飛行時間</span></div><div><b>${todayN}</b><span>今日の飛行</span></div><div><b>${S.flights.filter(f=>f.ac===draft.ac).length}</b><span>記録の数</span></div></div>
+ <div class="btns"><button class="btn ghost" data-act="manualFlight">あとから手で入力する</button></div></div>
+ <datalist id="dlPlaces">${placesSorted().map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>`;
+ showPlaceSugg("fFrom")};
+function showPlaceSugg(target){const box=$("#geoSugg");if(!box)return;const ps=placesSorted().slice(0,4);box.innerHTML=ps.map(p=>`<button type="button" data-act="pick" data-target="${target}" data-v="${esc(p.name)}">${esc(p.name)}</button>`).join("")}
+let tmr=0;function tick(){clearInterval(tmr);const f=()=>{const e=$("#tm");if(!e||!S.active){clearInterval(tmr);return}const s=Math.floor((Date.now()-S.active.off)/1000);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;e.textContent=(h?h+":"+p2(m):m)+":"+p2(ss)};f();tmr=setInterval(f,1000)}
+
+function takeoff(){ensureDraft();if(!draft.purpose){toast("飛行の目的を選んでください");return}
+ const from=($("#fFrom")||{}).value||"";draft.from=from.trim();draft.route=(($("#fRoute")||{}).value||"").trim();
+ S.active={ac:draft.ac,pilot:draft.pilot,purpose:draft.purpose,special:draft.special.slice(),permit:draft.special.length?draft.permit:"",route:draft.route,from:draft.from,lat:draft.lat,lon:draft.lon,plan:draft.plan||"",off:Date.now()};
+ Object.assign(S.last,{ac:draft.ac,pilot:draft.pilot,purpose:draft.purpose,special:draft.special.slice(),permit:draft.permit,from:draft.from});bump(S.purposes,draft.purpose);save();R.fly();renderHdr()}
+
+/* 着陸・記録の編集 */
+function flightForm(f,isNew){const tt=totals(f.ac);return`
+ <div class="dur"><span>飛行時間</span><b id="eDur">${hmm(Math.max(1,mins(f.off,f.on)))}</b></div>
+ <label class="lbl" for="eOff">離陸時刻</label><input type="datetime-local" id="eOff" value="${dtl(f.off)}">
+ <label class="lbl" for="eOn">着陸時刻</label><input type="datetime-local" id="eOn" value="${dtl(f.on)}">
+ ${isNew?"":`<div class="grid2"><div><label class="lbl" for="eAc">機体</label><select id="eAc">${opts(S.aircraft,f.ac,acName)}</select></div><div><label class="lbl" for="ePl">操縦者</label><select id="ePl">${opts(S.pilots,f.pilot,p=>p.name)}</select></div></div>
+ <label class="lbl" for="ePur">飛行の目的</label><select id="ePur">${S.purposes.map(p=>`<option${p===f.purpose?" selected":""}>${esc(p)}</option>`).join("")}</select>
+ <span class="lbl">特定飛行</span><div class="chips" data-chips="eSpecial">${SPECIALS.map(p=>`<button type="button" class="chip" aria-pressed="${f.special.includes(p)}" data-v="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+ <label class="lbl" for="ePm">許可・承認の番号</label><input type="text" id="ePm" value="${esc(f.permit)}" list="dlPerm"><datalist id="dlPerm">${S.permits.map(p=>`<option value="${esc(p.no)}">`).join("")}</datalist>
+ <label class="lbl" for="eFrom">離陸場所</label><input type="text" id="eFrom" value="${esc(f.from)}" list="dlPl2">
+ <label class="lbl" for="eRoute">経路・経由地</label><input type="text" id="eRoute" value="${esc(f.route)}">`}
+ <label class="lbl" for="eTo">着陸場所</label><input type="text" id="eTo" value="${esc(f.to)}" list="dlPl2"><datalist id="dlPl2">${placesSorted().map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>
+ ${isNew?`<div class="btns" style="margin-top:8px"><button type="button" class="btn sm" data-act="sameTo">離陸場所と同じ</button></div>`:""}
+ <span class="lbl">飛行の安全に影響のあった事項</span>
+ <div class="chips" data-chips="eSafe"><button type="button" class="chip" aria-pressed="${!f.safety}" data-v="">なし</button><button type="button" class="chip" aria-pressed="${!!f.safety}" data-v="あり">あり</button></div>
+ <textarea id="eSafety" placeholder="内容と、その前後の機体の状況" style="margin-top:8px;${f.safety?"":"display:none"}">${esc(f.safety)}</textarea>
+ <label class="check" style="margin-top:6px"><input type="checkbox" id="eDef"${isNew?"":" disabled"}> 不具合があった（記事に書く）</label>
+ <div id="eDefBox" style="display:none"><label class="lbl" for="eDefTxt">不具合事項</label><textarea id="eDefTxt"></textarea></div>`}
+function readFlightForm(f,isNew){let off=fromDtl($("#eOff").value),on=fromDtl($("#eOn").value);if(!(on>=off)){toast("着陸時刻は離陸時刻より後にしてください");return null}
+ if(dtl(f.off)===$("#eOff").value)off=f.off;if(dtl(f.on)===$("#eOn").value)on=Math.max(f.on,off);
+ f.off=off;f.on=on;f.min=Math.max(1,mins(off,on));f.to=$("#eTo").value.trim();
+ if(!isNew){f.ac=$("#eAc").value;f.pilot=$("#ePl").value;f.purpose=$("#ePur").value;f.special=[...document.querySelectorAll('[data-chips=eSpecial] .chip[aria-pressed=true]')].map(b=>b.dataset.v);f.permit=$("#ePm").value.trim();f.from=$("#eFrom").value.trim();f.route=$("#eRoute").value.trim()}
+ const safeOn=document.querySelector('[data-chips=eSafe] .chip[aria-pressed=true]').dataset.v;f.safety=safeOn?($("#eSafety").value.trim()||"あり"):"";
+ const pl=byId(S.pilots,f.pilot);f.pname=pl?pl.name:f.pname;f.plic=pl?(pl.lic||""):f.plic;
+ return f}
+function land(){const A=S.active;const f=Object.assign({id:uid(),to:A.from,safety:"",min:0},A,{on:Date.now()});
+ openDlg("着陸の記録",flightForm(f,true)+`<div class="btns"><button class="btn pri wide" data-act="saveLand">記録する</button></div>`,()=>{
+  const upd=()=>{const a=fromDtl($("#eOff").value),b=fromDtl($("#eOn").value);$("#eDur").textContent=(b>=a?hmm(Math.max(1,mins(a,b))):"—")};$("#eOff").oninput=upd;$("#eOn").oninput=upd;
+  $("#eDef").onchange=e=>{$("#eDefBox").style.display=e.target.checked?"":"none"}});
+ dlgSave=()=>{const r=readFlightForm(f,true);if(!r)return;delete r.lat;delete r.lon;S.flights.push(r);const pn=r.plan&&byId(S.plans,r.plan);if(pn)pn.status="飛行済み";usePlace(A.from,A.lat,A.lon);if(r.to&&r.to!==A.from)usePlace(r.to);
+  if($("#eDef").checked&&$("#eDefTxt").value.trim())S.defects.push({id:uid(),ac:r.ac,date:ymd(r.on),item:$("#eDefTxt").value.trim(),adate:"",action:"",conf:"",flight:r.id});
+  S.active=null;draft={};save();closeDlg();R.fly();toast(`記録しました（飛行時間 ${hmm(r.min)}）`)}}
+function editFlight(id,isManual){let f=id?byId(S.flights,id):null;const isNew=!f;
+ if(!f){ensureDraft();const now=Date.now();f={id:uid(),ac:draft.ac,pilot:draft.pilot,purpose:draft.purpose||S.purposes[0],special:draft.special.slice(),permit:draft.permit,route:"",from:draft.from,to:draft.from,off:now-15*60000,on:now,safety:"",min:15}}
+ const g=JSON.parse(JSON.stringify(f));
+ openDlg(isNew?"飛行を手で入力":"飛行記録を直す",flightForm(g,false)+`<div class="btns"><button class="btn pri" data-act="saveEdit">保存</button>${isNew?"":`<button class="btn danger" data-act="delFlight">削除</button>`}</div>`,()=>{
+  const upd=()=>{const a=fromDtl($("#eOff").value),b=fromDtl($("#eOn").value);$("#eDur").textContent=(b>=a?hmm(Math.max(1,mins(a,b))):"—")};$("#eOff").oninput=upd;$("#eOn").oninput=upd});
+ dlgSave=()=>{const r=readFlightForm(g,false);if(!r)return;if(isNew){S.flights.push(r);usePlace(r.from);if(r.to!==r.from)usePlace(r.to)}else Object.assign(f,r);save();closeDlg();rerender();toast("保存しました")};
+ dlgDel=()=>{const i=S.flights.indexOf(f);S.flights.splice(i,1);save();closeDlg();rerender();toast("削除しました",()=>{S.flights.splice(i,0,f);save();rerender()})}}
+
+/* 現在地 → 住所の候補 */
+async function geo(target){const box=$("#geoSugg")||$("#geoSugg2");const show=h=>{if(box)box.innerHTML=h};
+ if(!navigator.geolocation){show(`<span class="foot">この端末では位置が使えません。</span>`);return}
+ show(`<span class="foot">位置を調べています…</span>`);
+ navigator.geolocation.getCurrentPosition(async pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;draft.lat=lat;draft.lon=lon;const c=[];
+  const near=S.places.filter(p=>p.lat!=null).map(p=>({p,d:dist(lat,lon,p.lat,p.lon)})).filter(x=>x.d<600).sort((a,b)=>a.d-b.d).slice(0,2);near.forEach(x=>c.push(x.p.name));
+  if(navigator.onLine){try{const a=await revGeo(lat,lon);if(a)c.push(a)}catch(e){}}
+  c.push(`北緯${lat.toFixed(5)}度 東経${lon.toFixed(5)}度`);
+  show(c.map(v=>`<button type="button" data-act="pick" data-target="${target}" data-v="${esc(v)}">${esc(v)}</button>`).join("")+`<span class="foot" style="width:100%">候補を押すと入ります。緯度・経度でも国の決まりに合います。</span>`)},
+ err=>{show(`<span class="foot">${inClaude?"この画面（Claudeの中）では位置が使えません。手で入れるか、下の候補から選んでください。":"位置が使えませんでした。設定で位置の利用を許可するか、手で入れてください。"}</span>`);setTimeout(()=>showPlaceSugg(target),2500)},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+function dist(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371000}
+let muniP=null;function loadMuni(){if(muniP)return muniP;muniP=new Promise((ok,ng)=>{window.GSI=window.GSI||{};const s=document.createElement("script");s.src="https://maps.gsi.go.jp/js/muni.js";s.onload=()=>ok(window.GSI.MUNI_ARRAY||{});s.onerror=ng;document.head.appendChild(s);setTimeout(ng,8000)});return muniP}
+async function revGeo(lat,lon){const r=await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`);const j=await r.json();const res=j&&j.results;if(!res)return"";let city="";try{const M=await loadMuni();const v=M[String(+res.muniCd)]||M[res.muniCd];if(v){const s=v.split(",");city=s[1]+s[3].replace(/　/g,"")}}catch(e){}return(city+(res.lv01Nm&&res.lv01Nm!=="－"?res.lv01Nm:"")).trim()}
+
+/* ========== 期限 ========== */
+const daysLeft=d=>Math.round((fromYmd(d)-fromYmd(today()))/864e5);
+const sl=d=>String(d||"").replace(/-/g,"/");
+function expBadge(n){return n<0?`<span class="badge ng">期限切れ</span>`:n<=30?`<span class="badge warn">あと${n}日</span>`:`<span class="badge ok">あと${n}日</span>`}
+function expList(){const L=[];
+ S.permits.forEach(p=>p.until&&L.push({k:"許可・承認",name:p.no,d:p.until,act:"editPermit",id:p.id}));
+ S.pilots.forEach(p=>p.licUntil&&L.push({k:"技能証明",name:p.name,d:p.licUntil,act:"editPilot",id:p.id}));
+ S.aircraft.forEach(a=>{if(a.regUntil)L.push({k:"機体登録",name:a.reg,d:a.regUntil,act:"editAc",id:a.id});const m=S.maint.filter(x=>x.ac===a.id&&x.next).sort((x,y)=>y.date.localeCompare(x.date))[0];if(m)L.push({k:"点検整備",name:a.reg+" の次の点検整備",d:m.next,act:"editMaint",id:m.id})});
+ S.docs.forEach(d=>d.until&&L.push({k:d.type,name:d.name||d.no||d.type,d:d.until,act:"editDoc",id:d.id}));
+ L.forEach(x=>x.left=daysLeft(x.d));return L.sort((a,b)=>a.left-b.left)}
+function expWarn(o,key,label){if(!o||!o[key])return"";const n=daysLeft(o[key]);if(n<0)return`<div class="note warn" style="margin-top:8px">${esc(label)}の期限（${sl(o[key])}）が切れています。</div>`;if(n<=30)return`<p class="foot" style="color:var(--ng);margin:6px 0 0">${esc(label)}の期限まで、あと${n}日です。</p>`;return""}
+function expRows(L){return`<ul class="list">${L.map(x=>`<li><button class="rowbtn" data-act="${x.act}" data-id="${x.id}"><span class="d">${esc(x.name)}</span><span class="m">${esc(x.k)}　期限 ${sl(x.d)}</span><span class="r">${expBadge(x.left)}</span></button></li>`).join("")}</ul>`}
+function expNote(){const L=expList().filter(x=>x.left<=30);if(!L.length)return"";return`<div class="note${L.some(x=>x.left<0)?" warn":""}" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>期限が近いもの・切れたものが <b>${L.length}件</b> あります。</span><a class="btn sm" href="#docs" style="text-decoration:none;flex:none">見る</a></div>`}
+function flyAlerts(){let h="";const tp=S.plans.filter(p=>p.date===today()&&p.status!=="飛行済み").sort((a,b)=>(a.t1||"").localeCompare(b.t1||""));
+ if(tp.length&&!draft.plan){const p=tp[0];h+=`<div class="note" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>今日の計画　<b>${esc(p.t1||"")}〜${esc(p.t2||"")}</b>　${esc(p.place||"")}</span><button class="btn sm pri" data-act="usePlan" data-id="${p.id}" style="flex:none">入れる</button></div>`}
+ return h+expNote()}
+
+/* ========== 写真・PDF（端末の中のデータベースにしまう） ========== */
+let dbP=null;
+function idb(){if(!dbP)dbP=new Promise((ok,ng)=>{try{const r=indexedDB.open("kfj-files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}catch(e){ng(e)}});return dbP}
+async function fdo(mode,fn){const d=await idb();return new Promise((ok,ng)=>{const t=d.transaction("f",mode);const r=fn(t.objectStore("f"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ng(t.error)})}
+const fput=(k,v)=>fdo("readwrite",s=>s.put(v,k)),fget=k=>fdo("readonly",s=>s.get(k)),fdel=k=>fdo("readwrite",s=>s.delete(k));
+async function fallEntries(){const d=await idb();return new Promise((ok,ng)=>{const out=[];const c=d.transaction("f").objectStore("f").openCursor();c.onsuccess=()=>{const cu=c.result;if(cu){out.push([cu.key,cu.value]);cu.continue()}else ok(out)};c.onerror=()=>ng(c.error)})}
+async function shrink(file){if(!/^image\//.test(file.type)||/svg|gif/.test(file.type))return file;try{const bmp=await createImageBitmap(file);const s=Math.min(1,1800/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.85))}catch(e){return file}}
+let attPend=null;
+function attHtml(o){const f=o&&o.file;return`<span class="lbl">写真・PDF（撮っておくと、現場ですぐ見せられます）</span><div class="att"><span class="nm" id="attNm">${f?esc(f.name):"付いていません"}</span><button type="button" class="btn sm" data-act="attPick">${f?"取り替える":"付ける"}</button>${f?`<button type="button" class="btn sm" data-act="attView" data-id="${esc(o.id)}">見る</button><button type="button" class="btn sm ghost danger" data-act="attDel">外す</button>`:""}</div>`}
+$("#attIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>25e6){toast("ファイルが大きすぎます（25MBまで）");return}const b=await shrink(f);const name=b!==f?f.name.replace(/\.[^.]+$/,"")+".jpg":f.name;attPend={blob:b,name,type:b.type||f.type};const n=$("#attNm");if(n)n.textContent=name+"（保存すると付きます）"};
+async function attCommit(o){const p=attPend;attPend=null;if(p==="del"){try{await fdel(o.id)}catch(e){}delete o.file}else if(p){try{await fput(o.id,p);o.file={name:p.name,type:p.type,size:p.blob.size}}catch(e){toast("写真をしまえませんでした")}}}
+function viewer(h,body){let d=$("#dlg2");if(!d){d=document.createElement("dialog");d.id="dlg2";d.innerHTML=`<div class="dh" tabindex="-1"></div><div class="db"></div>`;document.body.appendChild(d)}d.querySelector(".dh").textContent=h;d.querySelector(".db").innerHTML=body+`<div class="btns"><button class="btn ghost" data-act="closeV">閉じる</button></div>`;if(!d.open)d.showModal();d.querySelector(".dh").focus()}
+async function attView(id){let v;try{v=await fget(id)}catch(e){}if(!v){toast("ファイルが見つかりません");return}
+ if(/^image\//.test(v.type)){viewer(v.name,`<img class="thumb" src="${URL.createObjectURL(v.blob)}" alt="${esc(v.name)}">`);return}
+ if(!inClaude){const w=window.open(URL.createObjectURL(v.blob),"_blank");if(w)return}toast(await deliver(v.name,v.blob))}
+
+/* ========== 資料（携行資料と期限） ========== */
+const fileTag=o=>o&&o.file?`<span class="tag">添付あり</span>`:"";
+R.docs=function(){const el=$("#v-docs");renderWarn();const L=expList();
+ el.innerHTML=`<div class="card"><h2>期限の一覧<small>近い順</small></h2>${L.length?expRows(L):`<p class="empty">期限を入れたものは、まだありません</p>`}
+ <div class="btns"><button class="btn" data-act="icsAll"${L.length?"":" disabled"}>カレンダーに入れる</button></div><p class="foot">スマホのカレンダーに期限を入れ、30日前と7日前に知らせが出るようにします。</p></div>
+ <button class="big alt" data-act="showDocs" style="margin-bottom:16px">現場で見せる<small>許可書・技能証明・機体・保険をまとめて表示</small></button>
+ <div class="card"><h2>許可・承認書</h2>${S.permits.length?`<ul class="list">${S.permits.map(p=>`<li><button class="rowbtn" data-act="editPermit" data-id="${p.id}"><span class="d">${esc(p.no)}${fileTag(p)}</span><span class="m">${esc(p.memo||"")}</span><span class="r">${p.until?expBadge(daysLeft(p.until)):""}</span></button></li>`).join("")}</ul>`:`<p class="empty">まだありません</p>`}<div class="btns"><button class="btn" data-act="addPermit">許可・承認書を足す</button></div></div>
+ <div class="card"><h2>技能証明</h2>${S.pilots.length?`<ul class="list">${S.pilots.map(p=>`<li><button class="rowbtn" data-act="editPilot" data-id="${p.id}"><span class="d">${esc(p.name)}${fileTag(p)}</span><span class="m">${p.lic?esc((p.lclass?p.lclass+"　":"")+p.lic):"技能証明なし"}${(p.lim||[]).length?"<br>"+esc(p.lim.join("・")):""}</span><span class="r">${p.licUntil?expBadge(daysLeft(p.licUntil)):""}</span></button></li>`).join("")}</ul>`:`<p class="empty">まだありません</p>`}<div class="btns"><button class="btn" data-act="addPilot">操縦者を足す</button></div></div>
+ <div class="card"><h2>機体の登録</h2>${S.aircraft.length?`<ul class="list">${S.aircraft.map(a=>`<li><button class="rowbtn" data-act="editAc" data-id="${a.id}"><span class="d">${esc(a.reg)}${fileTag(a)}</span><span class="m">${esc([a.model,a.cc?"機体認証 "+a.cc:""].filter(Boolean).join("・"))}</span><span class="r">${a.regUntil?expBadge(daysLeft(a.regUntil)):""}</span></button></li>`).join("")}</ul>`:`<p class="empty">まだありません</p>`}<div class="btns"><button class="btn" data-act="addAc">機体を足す</button></div></div>
+ <div class="card"><h2>保険・そのほか<small>民間資格・リモートIDなど</small></h2>${S.docs.length?`<ul class="list">${S.docs.map(d=>`<li><button class="rowbtn" data-act="editDoc" data-id="${d.id}"><span class="d">${esc(d.name||d.type)}${fileTag(d)}</span><span class="m">${esc(d.type)}${d.no?"　"+esc(d.no):""}</span><span class="r">${d.until?expBadge(daysLeft(d.until)):""}</span></button></li>`).join("")}</ul>`:`<p class="empty">まだありません</p>`}<div class="btns"><button class="btn" data-act="addDoc">足す</button></div></div>
+ <div class="card"><h2>講習の復習<small>KFJ ドローンスクールのページ</small></h2><ul class="list">
+ ${[["https://droneschool.kofuji.co.jp/drone-gakka-suuji-hayamihyou/","学科の数字の早見表","30m・150m・3年など、まちがえやすい数字と出典"],["https://droneschool.kofuji.co.jp/drone-nitou-gakka-yoyaku/","学科試験の予約のしかた","試験の申込みの手順を画面で見る"]].map(x=>`<li><a class="rowbtn" style="text-decoration:none;color:inherit" href="${x[0]}" target="_blank" rel="noopener"><span class="d">${x[1]}</span><span class="m">${x[2]}</span><span class="r">開く</span></a></li>`).join("")}
+ </ul><p class="foot">電波のあるところで開きます。</p></div>`};
+function docDlg(d){const isNew=!d;d=d||{id:uid(),type:DOCTYPES[0],name:"",no:"",from:"",until:"",memo:""};
+ openDlg(isNew?"資料を足す":"資料を直す",`<label class="lbl" for="dType">種類</label><select id="dType">${DOCTYPES.map(t=>`<option${t===d.type?" selected":""}>${t}</option>`).join("")}</select>
+ <label class="lbl" for="dName">名前</label><input type="text" id="dName" value="${esc(d.name)}" placeholder="例：ドローン賠償責任保険">
+ <label class="lbl" for="dNo">番号</label><input type="text" id="dNo" value="${esc(d.no)}" placeholder="証券番号・認定番号など">
+ <div class="grid2"><div><label class="lbl" for="dFrom">はじまり</label><input type="date" id="dFrom" value="${esc(d.from)}"></div><div><label class="lbl" for="dUntil">期限</label><input type="date" id="dUntil" value="${esc(d.until)}"></div></div>
+ <label class="lbl" for="dMemo">メモ</label><input type="text" id="dMemo" value="${esc(d.memo)}" placeholder="例：対人・対物 1億円">
+ ${attHtml(d)}
+ <div class="btns"><button class="btn pri" data-act="saveEdit">保存</button>${isNew?"":`<button class="btn danger" data-act="delFlight">削除</button>`}</div>`);
+ dlgSave=()=>{Object.assign(d,{type:$("#dType").value,name:$("#dName").value.trim(),no:$("#dNo").value.trim(),from:$("#dFrom").value,until:$("#dUntil").value,memo:$("#dMemo").value.trim()});if(!d.name&&!d.no){toast("名前か番号を入れてください");return}if(isNew)S.docs.push(d);closeDlg();attCommit(d).then(()=>{save();rerender();toast("保存しました")})};
+ dlgDel=()=>{S.docs.splice(S.docs.indexOf(d),1);if(d.file)fdel(d.id).catch(()=>{});save();closeDlg();rerender()}}
+async function showDocs(){const it=[];
+ S.permits.forEach(p=>it.push({h:"許可・承認書",t:p.no,s:[p.memo,p.from&&p.until?"期間 "+sl(p.from)+" 〜 "+sl(p.until):p.until?"期限 "+sl(p.until):""].filter(Boolean).join("　"),o:p}));
+ S.pilots.filter(p=>p.lic).forEach(p=>it.push({h:"技能証明",t:p.name+"　"+(p.lclass?p.lclass+" ":"")+p.lic,s:[(p.lim||[]).join("・"),p.licUntil?"有効期限 "+sl(p.licUntil):""].filter(Boolean).join("　"),o:p}));
+ S.aircraft.forEach(a=>it.push({h:"機体",t:a.reg+(a.model?"　"+a.model:""),s:[a.maker,a.serial?"製造番号 "+a.serial:"",a.cc?"機体認証 "+a.cc+" "+(a.cn||""):"",a.regUntil?"登録の有効期限 "+sl(a.regUntil):""].filter(Boolean).join("　"),o:a}));
+ S.docs.forEach(d=>it.push({h:d.type,t:(d.name||"")+(d.no?"　"+d.no:""),s:[d.memo,d.until?"期限 "+sl(d.until):""].filter(Boolean).join("　"),o:d}));
+ if(!it.length){toast("まだ資料がありません");return}
+ openDlg("携行資料",it.map((x,i)=>`<div style="margin-bottom:20px"><div class="sect" style="margin-top:0">${esc(x.h)}</div><b style="font:700 19px/1.4 var(--serif);letter-spacing:.04em">${esc(x.t)}</b>${x.s?`<div class="foot" style="margin-top:2px">${esc(x.s)}</div>`:""}${x.o.file?`<div id="sd${i}" style="margin-top:8px"></div>`:""}</div>`).join(""));
+ for(let i=0;i<it.length;i++){const o=it[i].o;if(!o.file)continue;try{const v=await fget(o.id);const box=$("#sd"+i);if(!v||!box)continue;box.innerHTML=/^image\//.test(v.type)?`<img class="thumb" src="${URL.createObjectURL(v.blob)}" alt="${esc(it[i].h)}">`:`<button class="btn sm" data-act="attView" data-id="${esc(o.id)}">${esc(v.name)} を開く</button>`}catch(e){}}}
+
+/* カレンダー（.ics）。スマホのカレンダーに入れると、前もって知らせが出る */
+const icsEsc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+function icsFold(l){const enc=new TextEncoder();if(enc.encode(l).length<=74)return l;let out="",n=0;for(const ch of l){const b=enc.encode(ch).length;if(n+b>73){out+="\r\n ";n=1}out+=ch;n+=b}return out}
+function icsBuild(evs){const st=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KFJ//drone-techo//JA","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+ evs.forEach(e=>{L.push("BEGIN:VEVENT","UID:"+e.uid+"@kfj-drone-techo","DTSTAMP:"+st);if(e.d)L.push("DTSTART;VALUE=DATE:"+e.d.replace(/-/g,""),"DTEND;VALUE=DATE:"+ymd(fromYmd(e.d)+864e5).replace(/-/g,""));else L.push("DTSTART:"+e.s,"DTEND:"+e.e);
+  L.push("SUMMARY:"+icsEsc(e.sum));if(e.desc)L.push("DESCRIPTION:"+icsEsc(e.desc));if(e.loc)L.push("LOCATION:"+icsEsc(e.loc));(e.alarms||[]).forEach(a=>L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(e.sum),"TRIGGER:"+a,"END:VALARM"));L.push("END:VEVENT")});
+ L.push("END:VCALENDAR");return L.map(icsFold).join("\r\n")+"\r\n"}
+async function icsAll(){const evs=expList().map(x=>({uid:x.act+"-"+x.id,d:x.d,sum:`【期限】${x.k}　${x.name}`,desc:"KFJ ドローン手帳から入れた予定です。更新の手続きを忘れずに。",alarms:["-P30D","-P7D"]}));
+ toast(await deliver(`期限_${fileStamp()}.ics`,new Blob([icsBuild(evs)],{type:"text/calendar"})))}
+
+/* ========== 日の出・日の入り（計算で出す。数分ずれることがある） ========== */
+function sunTimes(ds,lat,lon){const[y,m,d]=ds.split("-").map(Number);const rad=Math.PI/180;const N=Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/864e5);const tz=-new Date(y,m-1,d,12).getTimezoneOffset();
+ const f=rise=>{const lh=lon/15,t=N+((rise?6:18)-lh)/24,M=.9856*t-3.289;const L=(M+1.916*Math.sin(M*rad)+.02*Math.sin(2*M*rad)+282.634+720)%360;let RA=(Math.atan(.91764*Math.tan(L*rad))/rad+360)%360;RA=(RA+Math.floor(L/90)*90-Math.floor(RA/90)*90)/15;const sd=.39782*Math.sin(L*rad),cd=Math.cos(Math.asin(sd));const ch=(Math.cos(90.833*rad)-sd*Math.sin(lat*rad))/(cd*Math.cos(lat*rad));if(ch>1||ch<-1)return null;const H=(rise?360-Math.acos(ch)/rad:Math.acos(ch)/rad)/15;const T=H+RA-.06571*t-6.622;const ut=((T-lh)%24+24)%24;return Math.round(((ut*60+tz)%1440+1440)%1440)};
+ return{rise:f(true),set:f(false)}}
+const mm2hm=m=>m==null?"—":p2(Math.floor(m/60))+":"+p2(m%60);
+const hm2mm=s=>{if(!s)return null;const[a,b]=s.split(":").map(Number);return a*60+(b||0)};
+
+/* ========== 地図（国土地理院の地図を並べる） ========== */
+const TS=256,GSI="https://cyberjapandata.gsi.go.jp/xyz/";
+const W2=z=>Math.pow(2,z)*TS;
+const lon2x=(lon,z)=>(lon+180)/360*W2(z);
+const lat2y=(lat,z)=>{const s=Math.sin(lat*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*W2(z)};
+const x2lon=(x,z)=>x/W2(z)*360-180;
+const y2lat=(y,z)=>{const n=Math.PI-2*Math.PI*y/W2(z);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)))};
+const MP={lat:35.6812,lon:139.7671,z:15,photo:false};
+(()=>{const p=placesSorted().find(x=>x.lat!=null);if(p){MP.lat=p.lat;MP.lon=p.lon}})();
+let airGeo=null;
+function mapHtml(){return`<div class="map" id="map"><div class="lay" id="mapL"></div><svg class="air" id="mapA"></svg><svg class="cross" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="8" fill="none" stroke="#fff" stroke-width="5"/><circle cx="22" cy="22" r="8" fill="none" stroke="#A8321C" stroke-width="2.4"/><path d="M22 3v10M22 31v10M3 22h10M31 22h10" stroke="#fff" stroke-width="5"/><path d="M22 3v10M22 31v10M3 22h10M31 22h10" stroke="#A8321C" stroke-width="2.4"/></svg>
+ <div class="lg"><i style="background:rgba(232,80,80,.5)"></i>人口集中地区（令和2年）<br><i style="border:2px solid #7B2FBF;width:10px;height:10px"></i>空港等の周辺（調べたあと）</div>
+ <div class="zm"><button type="button" data-act="zin" aria-label="拡大">＋</button><button type="button" data-act="zout" aria-label="縮小">－</button><button type="button" class="t" data-act="mapPhoto">${MP.photo?"地図":"写真"}</button></div>
+ <div class="attr"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener" style="color:inherit">地図：地理院タイル${MP.photo?"（一部 GRUS画像（© Axelspace））":""}</a></div></div>`}
+function drawMap(){const el=$("#map");if(!el)return;const Ly=$("#mapL"),A=$("#mapA");Ly.style.transform=A.style.transform="";const W=el.clientWidth,H=el.clientHeight,z=MP.z,n=Math.pow(2,z);const x0=lon2x(MP.lon,z)-W/2,y0=lat2y(MP.lat,z)-H/2;
+ const base=MP.photo?["seamlessphoto","jpg"]:["pale","png"];let h="";
+ for(let ty=Math.floor(y0/TS);ty<=Math.floor((y0+H)/TS);ty++)for(let tx=Math.floor(x0/TS);tx<=Math.floor((x0+W)/TS);tx++){if(ty<0||ty>=n)continue;const wx=((tx%n)+n)%n;const st=`left:${Math.round(tx*TS-x0)}px;top:${Math.round(ty*TS-y0)}px`;h+=`<img src="${GSI}${base[0]}/${z}/${wx}/${ty}.${base[1]}" style="${st}" alt="">`;if(z>=8&&z<=16)h+=`<img class="ov" src="${GSI}did2020/${z}/${wx}/${ty}.png" style="${st}" alt="">`}
+ Ly.innerHTML=h;const first=Ly.querySelector("img");if(first)first.addEventListener("error",()=>{if(!$("#mapOff"))el.insertAdjacentHTML("beforeend",`<div class="off" id="mapOff">地図を読み込めません。<br>${inClaude?"この画面（Claudeの中）では地図と天気が使えません。<br>ホームページに置くと使えます。":"電波のある所で開いてください。"}</div>`)},{once:true});
+ if(!airGeo){A.innerHTML="";return}let d="";
+ airGeo.features.forEach(f=>{const g=f.geometry||{};const polys=g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[];polys.forEach(p=>p.forEach(ring=>{let s="";ring.forEach((c,i)=>{s+=(i?"L":"M")+(lon2x(c[0],z)-x0).toFixed(1)+" "+(lat2y(c[1],z)-y0).toFixed(1)});d+=s+"Z"}))});
+ A.innerHTML=`<path d="${d}" fill="none" stroke="#7B2FBF" stroke-width="1.6" stroke-opacity=".85"/>`}
+function gesture(a,b){const ks=[...b.keys()].filter(k=>a.has(k));if(!ks.length)return[0,0,1];const c=m=>{let x=0,y=0;ks.forEach(k=>{x+=m.get(k).x;y+=m.get(k).y});return{x:x/ks.length,y:y/ks.length}};const ca=c(a),cb=c(b);let sc=1;if(ks.length>=2){const d=m=>Math.hypot(m.get(ks[0]).x-m.get(ks[1]).x,m.get(ks[0]).y-m.get(ks[1]).y);sc=d(b)/Math.max(1,d(a))}return[cb.x-ca.x,cb.y-ca.y,sc]}
+function mapCommit(g){if(!g)return;const[dx,dy,sc]=g;if(!dx&&!dy&&sc===1)return;const z=MP.z;const cx=lon2x(MP.lon,z)-dx/sc,cy=lat2y(MP.lat,z)-dy/sc;MP.lon=x2lon(cx,z);MP.lat=Math.max(-85,Math.min(85,y2lat(cy,z)));if(sc>1.35||sc<.74)MP.z=Math.max(5,Math.min(18,z+Math.round(Math.log2(sc))));drawMap()}
+function mapBind(){const el=$("#map");if(!el)return;const pts=new Map();let st=null,last=null;
+ const snap=()=>new Map([...pts].map(([k,v])=>[k,{x:v.x,y:v.y}]));
+ el.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;try{el.setPointerCapture(e.pointerId)}catch(x){}if(st&&last){mapCommit(last);last=null}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});st=snap()});
+ el.addEventListener("pointermove",e=>{if(!st||!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=gesture(st,pts);const tf=`translate(${last[0]}px,${last[1]}px) scale(${last[2]})`;$("#mapL").style.transform=tf;$("#mapA").style.transform=tf});
+ const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(last){mapCommit(last);last=null}st=pts.size?snap():null};
+ el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+ el.addEventListener("wheel",e=>{e.preventDefault();zoomBy(e.deltaY<0?1:-1)},{passive:false})}
+function zoomBy(k){MP.z=Math.max(5,Math.min(18,MP.z+k));drawMap()}
+
+/* ========== 場所を調べる（人口集中地区・空港等の周辺・標高・天気） ========== */
+let SV=null;const airCache={};
+async function didAt(lat,lon){const z=14,x=lon2x(lon,z),y=lat2y(lat,z),tx=Math.floor(x/TS),ty=Math.floor(y/TS);const r=await fetch(`${GSI}did2020/${z}/${tx}/${ty}.png`);if(r.status===404)return false;if(!r.ok)throw new Error("did");
+ const bmp=await createImageBitmap(await r.blob());const c=document.createElement("canvas");c.width=c.height=TS;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(bmp,0,0);const px=Math.min(TS-3,Math.max(0,Math.floor(x-tx*TS)-1)),py=Math.min(TS-3,Math.max(0,Math.floor(y-ty*TS)-1));const a=g.getImageData(px,py,3,3).data;for(let i=3;i<a.length;i+=4)if(a[i]>0)return true;return false}
+async function airTile(lat,lon){const z=8,k=Math.floor(lon2x(lon,z)/TS)+"/"+Math.floor(lat2y(lat,z)/TS);if(airCache[k])return airCache[k];const r=await fetch(`${GSI}kokuarea/8/${k}.geojson`);if(r.status===404)return airCache[k]={features:[]};if(!r.ok)throw new Error("air");return airCache[k]=await r.json()}
+function inRing(x,y,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function inPoly(x,y,p){if(!inRing(x,y,p[0]))return false;for(let i=1;i<p.length;i++)if(inRing(x,y,p[i]))return false;return true}
+/* 制限表面の、その地点での高さ（海抜）を見積もる。水平な面はそのまま、傾いた面は向かい合う縁の高さから割り出す */
+function surfH(p,lon,lat){const kx=Math.cos(lat*Math.PI/180)*111320,ky=110540;const segs=[];let lo=1e9,hi=-1e9;
+ p.forEach(r=>{for(let i=0;i<r.length-1;i++){const a=r[i],b=r[i+1];if(a.length<3||b.length<3)continue;lo=Math.min(lo,a[2],b[2]);hi=Math.max(hi,a[2],b[2]);const ax=(a[0]-lon)*kx,ay=(a[1]-lat)*ky,vx=(b[0]-a[0])*kx,vy=(b[1]-a[1])*ky,L=vx*vx+vy*vy;let t=L?-(ax*vx+ay*vy)/L:0;t=Math.max(0,Math.min(1,t));const px=ax+t*vx,py=ay+t*vy;segs.push({x:px,y:py,d:Math.hypot(px,py),h:a[2]+(b[2]-a[2])*t})}});
+ if(!segs.length)return null;if(hi-lo<.5)return lo;
+ const A=segs.reduce((m,s)=>s.d<m.d?s:m);let B=null;segs.forEach(s=>{if(Math.abs(s.h-A.h)>5&&(s.x*A.x+s.y*A.y)<-.5*s.d*A.d&&(!B||s.d<B.d))B=s});
+ return B?(B.d*A.h+A.d*B.h)/(A.d+B.d):A.h}
+async function airAt(lat,lon){const gj=await airTile(lat,lon);airGeo=gj;const out=[];(gj.features||[]).forEach(f=>{const g=f.geometry||{};const polys=g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[];polys.forEach(p=>{if(inPoly(lon,lat,p)){const nm=(f.properties&&f.properties.name)||"制限表面";out.push({name:nm,ap:(nm.match(/^(.+?(?:空港|飛行場|ヘリポート|基地))/)||[,nm])[1],lo:surfH(p,lon,lat)})}})});return out}
+async function elevAt(lat,lon){const r=await fetch(`https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=${lon.toFixed(6)}&lat=${lat.toFixed(6)}&outtype=JSON`);const j=await r.json();const v=parseFloat(j.elevation);return isNaN(v)?null:v}
+const WXC=c=>c==null?"—":c===0?"快晴":c===1?"晴れ":c===2?"晴れ時々曇り":c===3?"曇り":c<=48?"霧":c<=57?"霧雨":c<=67?"雨":c<=77?"雪":c<=82?"にわか雨":c<=86?"にわか雪":"雷雨";
+const DIR16=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+/* 天気は気象庁の予報（地域時系列予報・府県天気予報・週間天気予報）をそのまま並べる。出典：気象庁ホームページ */
+const JMA="https://www.jma.go.jp/bosai/";let JAREA=null;
+const JWC={100:"晴れ",101:"晴れ時々くもり",102:"晴れ一時雨",103:"晴れ時々雨",104:"晴れ一時雪",105:"晴れ時々雪",110:"晴れのち時々くもり",111:"晴れのちくもり",112:"晴れのち一時雨",113:"晴れのち時々雨",114:"晴れのち雨",115:"晴れのち一時雪",116:"晴れのち時々雪",117:"晴れのち雪",200:"くもり",201:"くもり時々晴れ",202:"くもり一時雨",203:"くもり時々雨",204:"くもり一時雪",205:"くもり時々雪",210:"くもりのち時々晴れ",211:"くもりのち晴れ",212:"くもりのち一時雨",213:"くもりのち時々雨",214:"くもりのち雨",215:"くもりのち一時雪",216:"くもりのち時々雪",217:"くもりのち雪",300:"雨",301:"雨時々晴れ",302:"雨時々止む",303:"雨時々雪",308:"大雨",311:"雨のち晴れ",313:"雨のちくもり",314:"雨のち時々雪",400:"雪",401:"雪時々晴れ",402:"雪時々止む",403:"雪時々雨",411:"雪のち晴れ",413:"雪のちくもり",414:"雪のち雨"};
+const jwc=c=>JWC[+c]||({1:"晴れ",2:"くもり",3:"雨",4:"雪"})[String(c)[0]]||"—";
+async function jArea(lat,lon){const r=await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`);const j=await r.json();const m=j&&j.results&&String(j.results.muniCd).padStart(5,"0");if(!m)throw new Error("この場所の天気の地域が分かりませんでした");
+ if(!JAREA)JAREA=await(await fetch(JMA+"common/const/area.json")).json();const K=Object.keys(JAREA.class20s);let k20;for(const c of [m,m.slice(0,4)+"0",m.slice(0,3)+"00"]){k20=K.find(k=>k.slice(0,5)===c);if(k20)break}/* 政令市の区は市のコードで探す */if(!k20)throw new Error("この場所の天気の地域が分かりませんでした");
+ const c15=JAREA.class20s[k20].parent,c10=JAREA.class15s[c15].parent,off=JAREA.class10s[c10].parent;return{c10,off,name:JAREA.class10s[c10].name}}
+async function wxAt(lat,lon,date){const d0=daysLeft(date);if(d0<0)throw new Error("過ぎた日の天気は出しません");if(d0>6)throw new Error("天気は7日先までです（気象庁の週間天気予報まで）");
+ const A=await jArea(lat,lon);const[vp,fc]=await Promise.all([fetch(JMA+`jmatile/data/wdist/VPFD/${A.c10}.json`).then(r=>r.ok?r.json():null).catch(()=>null),fetch(JMA+`forecast/data/forecast/${A.off}.json`).then(r=>{if(!r.ok)throw new Error("天気を取れませんでした");return r.json()})]);
+ const pick=(ts,code)=>ts&&ts.areas&&(ts.areas.find(x=>x.area.code===code)||ts.areas[0]);
+ const pops=[];try{const ts=fc[0].timeSeries[1],ar=pick(ts,A.c10);ts.timeDefines.forEach((t,i)=>pops.push({t:new Date(t).getTime(),v:ar.pops[i]}))}catch(e){}
+ const popAt=ms=>{let v=null;pops.forEach(p=>{if(p.t<=ms+1)v=p.v});return v};
+ if(vp&&vp.areaTimeSeries){const at=vp.areaTimeSeries,pt=vp.pointTimeSeries||{},rows=[];
+  at.timeDefines.forEach((d,i)=>{const ds=d.dateTime;if(ds.slice(0,10)!==date)return;const ms=new Date(ds).getTime();const w=at.wind[i]||{};const rg=String(w.range||"").split(" ").map(Number);
+   const pi=(pt.timeDefines||[]).findIndex(x=>x.dateTime===ds);rows.push({h:+ds.slice(11,13),wx:at.weather[i],wd:w.direction||"—",lo:rg[0],hi:rg[1],pop:popAt(ms),tmp:pi>=0?pt.temperature[pi]:null})});
+  if(rows.length)return{kind:"3h",area:A.name,rows}}
+ try{const ts=fc[0].timeSeries[0],ar=pick(ts,A.c10),i=ts.timeDefines.findIndex(t=>t.slice(0,10)===date);if(i>=0){const day=pops.filter(p=>new Date(p.t+9*36e5).toISOString().slice(0,10)===date).map(p=>p.v).filter(v=>v!=="");return{kind:"day",area:A.name,wx:ar.weathers?ar.weathers[i].replace(/　/g,""):jwc(ar.weatherCodes[i]),wind:ar.winds?ar.winds[i].replace(/　/g,""):"",pop:day.length?Math.max(...day.map(Number))+"%":"—"}}}catch(e){}
+ try{const ts=fc[1].timeSeries[0],ar=ts.areas[0],i=ts.timeDefines.findIndex(t=>t.slice(0,10)===date);if(i>=0)return{kind:"day",area:ar.area.name,wx:jwc(ar.weatherCodes[i]),wind:"",pop:ar.pops[i]?ar.pops[i]+"%":"—",week:1}}catch(e){}
+ throw new Error("この日の予報はまだ出ていません")}
+async function survey(){syncPlan();const lat=MP.lat,lon=MP.lon;SV={lat,lon,busy:1};const b=$("#svBox");if(b)b.innerHTML=svHtml();
+ if(!navigator.onLine){SV={lat,lon,off:1};if(b)b.innerHTML=svHtml();return}
+ await Promise.all([revGeo(lat,lon).then(a=>SV.addr=a).catch(()=>{}),elevAt(lat,lon).then(v=>SV.elev=v).catch(()=>{}),didAt(lat,lon).then(v=>SV.did=v).catch(()=>{SV.did=null}),airAt(lat,lon).then(v=>SV.air=v).catch(()=>{SV.air=null}),PL.date?wxAt(lat,lon,PL.date).then(v=>SV.wx=v).catch(e=>{SV.wxErr=e.message}):0]);
+ SV.busy=0;const lim=SV.air&&SV.air.filter(a=>a.lo!=null).map(a=>a.lo);SV.airLim=lim&&lim.length?Math.min(...lim)-(SV.elev||0):null;
+ /* 国交省「無人航空機の飛行禁止空域」：この8空港は、進入表面・転移表面の下と空港の敷地の上も飛行禁止の空域 */
+ SV.airMajor=!!(SV.air&&SV.air.some(a=>MAJOR_AP.test(a.ap)));if(SV.air&&SV.air.some(a=>MAJOR_AP.test(a.ap)&&/(^|[^長])進入表面|転移表面/.test(a.name)))SV.airLim=0;
+ /* 名前が「〜表面」でないもの（敷地・着陸帯）の中なら、空港の上そのもの */
+ SV.airSite=!!(SV.air&&SV.air.some(a=>!/表面$/.test(a.name)));if(SV.air&&SV.air.some(a=>!/表面$/.test(a.name)&&MAJOR_AP.test(a.ap)))SV.airLim=0;
+ PL.lat=lat;PL.lon=lon;if(SV.addr&&(!PL.place||PL.placeAuto))PL.place=SV.addr,PL.placeAuto=1;
+ PL.sv={did:SV.did,air:SV.air?[...new Set(SV.air.map(a=>a.ap))]:null,airLim:SV.airLim,airMajor:SV.airMajor,elev:SV.elev,at:Date.now()};autoSpecial();R.plan();setTimeout(()=>{const x=$("#svBox");x&&x.scrollIntoView({behavior:"smooth",block:"start"})},60)}
+const MAJOR_AP=/^(新千歳空港|成田国際空港|東京国際空港|中部国際空港|関西国際空港|大阪国際空港|福岡空港|那覇空港)$/;
+const MLIT_NOFLY="https://www.mlit.go.jp/koku/koku_fr10_000041.html",MLIT_EMG="https://www.mlit.go.jp/koku/koku_tk10_000003.html",GSI_TERMS="https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html",GSI_TILES="https://maps.gsi.go.jp/development/ichiran.html";
+/* 計算の日の出・日の入りは数分ずれるため、日の出の後15分・日の入りの前15分までは念のため「夜間」として扱う */
+const NPA_KOGATA="https://www.npa.go.jp/bureau/security/kogatamujinki/kouhou.html";const SUN_PAD=15,NAO_SUN="https://eco.mtk.nao.ac.jp/koyomi/dni/";
+const isNight=(s,a,b)=>s.rise!=null&&((a!=null&&a<s.rise+SUN_PAD)||(b!=null&&b>s.set-SUN_PAD));
+function autoSpecial(){if(!PL)return;PL.autoMsg=[];const add=v=>{if(!PL.special.includes(v)){PL.special.push(v);PL.autoMsg.push(v)}};const sv=PL.sv||{};
+ if(sv.did)add("人口集中地区（DID）上空");
+ if(PL.lat!=null&&PL.date){const s=sunTimes(PL.date,PL.lat,PL.lon);if(isNight(s,hm2mm(PL.t1),hm2mm(PL.t2)))add("夜間")}
+ if(+PL.alt>=150)add("地表又は水面から150m以上");
+ if(sv.airLim!=null&&+PL.alt>sv.airLim)add("空港等周辺");
+ if(PL.special.length&&!PL.permit&&S.permits.length)PL.permit=S.permits[0].no}
+const vd=(mk,t,s)=>`<div class="vd"><div class="mk ${mk}">${mk==="ok"?"○":mk==="ng"?"！":"i"}</div><div><b>${t}</b>${s?`<span>${s}</span>`:""}</div></div>`;
+function fallHtml(){const h=+PL.alt||0,v=+PL.spd||0;if(!h)return`<p class="foot">最大高度を入れると出ます。</p>`;const t=Math.sqrt(2*h/9.8);return`<div class="kv"><dt>落ちるまで</dt><dd>約 ${t.toFixed(1)} 秒</dd><dt>前へ進む距離</dt><dd><b style="font:700 22px var(--serif)">約 ${Math.ceil(v*t)} m</b>　（高さ ${h} m・速さ ${v} m/s）</dd></div><p class="foot">空気の抵抗と風を入れない計算です。立入管理の範囲は、これに風で流される分と余裕を足して決めてください。</p>`}
+function svHtml(){const s=SV;
+ if(!s){const o=PL.sv;if(o&&PL.lat!=null)return`<p class="foot">${dstr(o.at)} に調べた結果：${o.did?"人口集中地区の中":o.did===false?"人口集中地区の外":"人口集中地区は未確認"}${o.air&&o.air.length?"・空港等の周辺空域あり":""}。もう一度調べると、天気と風も出ます。</p>`;return`<p class="foot">地図の＋の場所について、人口集中地区・空港等の周辺・標高・日の出と日の入り・天気と風を調べます。</p>`}
+ if(s.busy)return`<p class="prog">調べています…</p>`;
+ if(s.off)return`<div class="note warn" style="margin-top:12px">電波がないため調べられません。日の出と日の入り・落下距離は下の計画に出ます。</div>`;
+ const sun=PL.date?sunTimes(PL.date,s.lat,s.lon):{};const a=hm2mm(PL.t1),b=hm2mm(PL.t2);const night=isNight(sun,a,b);
+ const ap=s.air&&[...new Set(s.air.map(x=>x.ap))];
+ let h=`<div class="sect">調べた結果</div><div>`+vd("q","場所",`${esc(s.addr||"住所は出ませんでした")}<br>北緯 ${s.lat.toFixed(5)}　東経 ${s.lon.toFixed(5)}${s.elev!=null?`　標高 約${Math.round(s.elev)}m`:""}`)
+ +(s.did===true?vd("ng","人口集中地区（DID）の中です","特定飛行の「人口集中地区の上空」にあたります。許可・承認が要ります（二等以上の技能証明・第二種以上の機体認証・総重量25kg未満・立入管理措置・飛行マニュアルの作成などの条件をすべてそろえると、要らない場合があります）。令和2年の国勢調査の範囲です。"):s.did===false?vd("ok","人口集中地区の外です","令和2年の国勢調査の範囲で調べました。境目の近くでは地図でも確かめてください。"):vd("q","人口集中地区を調べられませんでした","電波を確かめて、もう一度調べてください。"))
+ +(s.air==null?vd("q","空港等の周辺を調べられませんでした",""):s.air.length?vd("ng","空港等の周辺空域があります",`${esc(ap.slice(0,4).join("、"))}${s.airSite?"の敷地または着陸帯の上です。航空法の許可とは別に、空港の管理者への確認も要ります。":"の制限表面の下です。"}${s.airLim!=null?(s.airLim<5?`<b style="display:inline;color:var(--ink)">地表のすぐ上から</b>許可が要る範囲です（目安）。`:`<b style="display:inline;color:var(--ink)">地表からおよそ ${Math.floor(s.airLim)} m</b> より高く飛ぶと許可が要ります（目安）。この高さは制限表面から出した参考で、低くても許可が要らないとは限りません。`):""}${s.airMajor?`この空港は、進入表面・転移表面の下と空港の敷地の上も航空法の飛行禁止空域です。また小型無人機等飛行禁止法の対象空港で、敷地・区域（レッドゾーン）とその周りおおむね1,000mの地域（イエローゾーン）の上空は、原則として飛べません（令和8年7月14日の法改正で300mから広がりました）。例外にあたる場合も、場所に応じた同意と、飛ぶ48時間前までの都道府県公安委員会などへの通報が要ります。航空法の許可・承認とは別の手続きです。羽田（東京都・神奈川県）と大阪国際（大阪府・兵庫県）は、両方の公安委員会への通報が要ることがあります。範囲は<a href="${NPA_KOGATA}" target="_blank" rel="noopener">警察庁の案内</a>と各都道府県警察の地図で確かめてください。`:""}飛ぶ前に DIPS2.0 の地図と<a href="${MLIT_NOFLY}" target="_blank" rel="noopener">国土交通省の案内</a>で確かめ、空港の管理者にも相談してください。`):vd("ok","空港等の周辺空域の外です（目安）","空港の周りの制限表面の範囲には入っていません。境目の近くでは DIPS2.0 の地図でも確かめてください。"))
+ +vd(night?"ng":"q",`日の出 ${mm2hm(sun.rise)}　日の入り ${mm2hm(sun.set)}`,`${sl(PL.date)} の時刻（計算の目安で、数分ずれることがあります）。${night?"計画の時間が日の入りから日の出まで（念のため前後15分を含む）にかかるため、「夜間」として扱いました。":"日の入りから日の出までは「夜間」です。ずれに備え、日の出の後15分と日の入りの前15分も夜間として扱います。"}正しい時刻は<a href="${NAO_SUN}" target="_blank" rel="noopener">国立天文台の暦計算室</a>で確かめてください。`)+`</div>`;
+ const lim=+S.prefs.wind||5;
+ if(s.wx&&s.wx.kind==="3h"){const rows=s.wx.rows;const inP=x=>a!=null&&b!=null&&x.h*60+179>=a&&x.h*60<=b;const hot=x=>x.hi!=null&&x.hi>=lim?' class="hot"':"";
+  h+=`<div class="sect">天気と風（${esc(s.wx.area)}）　<small style="font:500 12px var(--sans);letter-spacing:.02em">赤字は風速の上の値が <input type="number" id="windLim" value="${lim}" min="1" max="30" step="1" style="width:64px;min-height:36px;padding:4px 8px;font-size:14px;display:inline-block"> m/s 以上</small></div><div class="scroll"><table class="wx"><thead><tr><th>時刻</th><th>天気</th><th>風向き</th><th>風速<br>m/s</th><th>降水<br>確率</th><th>気温</th></tr></thead><tbody>${rows.map(x=>`<tr${inP(x)?' style="background:var(--accbg)"':""}><td>${x.h}時〜</td><td>${esc(x.wx||"—")}</td><td>${esc(x.wd)}</td><td${hot(x)}>${x.lo==null||isNaN(x.lo)?"—":x.lo+"〜"+x.hi}</td><td>${x.pop==null||x.pop===""?"—":x.pop+"%"}</td><td>${x.tmp==null||x.tmp===""?"—":x.tmp+"°"}</td></tr>`).join("")}</tbody></table></div><p class="foot">3時間ごとの地域の予報です。風速は地上の目安の幅（m/s）で、突風や上空の風は入っていません。色の付いた行が計画の時間です。機体の取扱説明書の上限と比べ、現地でも風を確かめてください。出典：<a href="https://www.jma.go.jp/bosai/forecast/" target="_blank" rel="noopener">気象庁ホームページ</a>の地域時系列予報・府県天気予報を加工して作成（表に並べ替え。独自の予報ではありません。加工・編集は KFJ ドローンスクールが行い、その責任は当スクールにあります）</p>`}
+ else if(s.wx){h+=`<div class="sect">天気と風（${esc(s.wx.area)}）</div><div class="note">${esc(s.wx.wx)}${s.wx.wind?"　風："+esc(s.wx.wind):""}　降水確率 ${esc(s.wx.pop)}</div><p class="foot">${s.wx.week?"週間天気予報で、":""}日ごとの地域の予報です。3時間ごとの風は、前日ごろから出ます。現地でも風を確かめてください。出典：<a href="https://www.jma.go.jp/bosai/forecast/" target="_blank" rel="noopener">気象庁ホームページ</a>の${s.wx.week?"週間天気予報":"府県天気予報"}を加工して作成（並べ替え。加工・編集の責任は KFJ ドローンスクールにあります）</p>`}
+ else if(s.wxErr)h+=`<p class="foot">天気：${esc(s.wxErr)}</p>`;
+ const q=encodeURIComponent;const ll=s.lat.toFixed(5)+","+s.lon.toFixed(5);
+ h+=`<div class="sect">近くの連絡先</div><div class="btns" style="margin-top:6px">${["警察署","消防署","病院"].map(k=>`<a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${q(k)}/@${ll},14z">${k}を探す</a>`).join("")}</div>
+ <div class="note" style="margin-top:14px">ここで調べていないもの：<b style="display:inline">緊急用務空域</b>（災害などのとき指定され、許可があっても飛べません。飛ぶ直前に<a href="${MLIT_EMG}" target="_blank" rel="noopener">国土交通省のページ</a>で確かめる）、小型無人機等飛行禁止法の重要施設のまわり、自治体の条例、土地の持ち主の許し、ほかの人の飛行計画。DIPS2.0 の地図と、飛ぶ場所の管理者にも確かめてください。この結果は目安で、飛んでよいかどうかを決めるものではありません。</div>
+ <p class="foot">人口集中地区と空港等の周辺は、<a href="${GSI_TILES}" target="_blank" rel="noopener">地理院タイル</a>（人口集中地区 令和2年・空港等の周辺空域）を加工して判定しています（<a href="${GSI_TERMS}" target="_blank" rel="noopener">国土地理院コンテンツ利用規約</a>）。国土地理院が判定したものではありません。</p>`;
+ return h}
+
+/* ========== 計画（飛行計画の通報の下書き） ========== */
+let PL=null;
+function newPlan(){const L=S.last;return{id:uid(),date:ymd(Date.now()+864e5),t1:"09:00",t2:"11:00",purpose:L.purpose||"",special:[],alt:"30",spd:"10",ac:L.ac||(S.aircraft[0]||{}).id||"",pilot:L.pilot||(S.pilots[0]||{}).id||"",permit:"",keep:"あり",keepTxt:"補助者を置き、第三者が入らないよう見張る",helpers:"1",ins:"",memo:"",place:"",lat:null,lon:null,sv:null,no:"",status:"下書き"}}
+function syncPlan(){if(!PL)return;document.querySelectorAll("[data-p]").forEach(i=>{PL[i.dataset.p]=i.value})}
+const insList=()=>S.docs.filter(d=>d.type==="保険");
+R.plan=function(){const el=$("#v-plan");renderWarn();if(!PL)PL=newPlan();const p=PL;const saved=!!byId(S.plans,p.id);
+ el.innerHTML=`${expNote()}
+ <div class="card"><h2>飛ぶ場所を調べる<small>地図を動かして＋を合わせる</small></h2>
+ <div class="loc"><input type="text" id="qAddr" placeholder="住所や施設の名前で探す" enterkeyhint="search"><button class="btn" data-act="addrSearch">探す</button></div>
+ <div class="sugg" id="addrSugg"></div>
+ <div style="margin-top:10px">${mapHtml()}</div>
+ <div class="btns" style="flex-wrap:nowrap"><button class="btn" data-act="mapHere" style="flex:0 0 auto;padding:12px 14px">現在地へ</button><button class="btn pri" data-act="survey" style="flex:1 1 auto;white-space:nowrap">この場所を調べる</button></div>
+ <div id="svBox">${svHtml()}</div></div>
+ <div class="card"><h2>飛行計画<small>DIPS2.0 で通報する内容の下書き</small></h2>
+ <label class="lbl" for="pDate">飛行の日</label><input type="date" id="pDate" data-p="date" value="${esc(p.date)}">
+ <div class="grid2"><div><label class="lbl" for="pT1">はじめ</label><input type="time" id="pT1" data-p="t1" value="${esc(p.t1)}"></div><div><label class="lbl" for="pT2">おわり</label><input type="time" id="pT2" data-p="t2" value="${esc(p.t2)}"></div></div>
+ <label class="lbl" for="pPlace">飛行場所</label><input type="text" id="pPlace" data-p="place" value="${esc(p.place)}" placeholder="地図で調べると入ります" list="dlPlP"><datalist id="dlPlP">${placesSorted().map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist>
+ <label class="lbl" for="pPur">飛行の目的</label><select id="pPur" data-p="purpose"><option value="">選んでください</option>${S.purposes.map(x=>`<option${x===p.purpose?" selected":""}>${esc(x)}</option>`).join("")}</select>
+ <span class="lbl">特定飛行</span><div class="chips" data-chips="pSpecial">${SPECIALS.map(x=>`<button type="button" class="chip" aria-pressed="${p.special.includes(x)}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+ ${p.autoMsg&&p.autoMsg.length?`<p class="foot" style="color:var(--blue)">調べた結果から「${esc(p.autoMsg.join("」「"))}」を入れました。違うときは押して外してください。</p>`:""}
+ <div class="grid2"><div><label class="lbl" for="pAlt">最大高度（地上 m）</label><input type="number" id="pAlt" data-p="alt" value="${esc(p.alt)}" inputmode="numeric" min="0"></div><div><label class="lbl" for="pSpd">最大速度（m/秒）</label><input type="number" id="pSpd" data-p="spd" value="${esc(p.spd)}" inputmode="decimal" min="0"></div></div>
+ <span class="lbl">落下距離の目安</span><div id="fallBox">${fallHtml()}</div>
+ <label class="lbl" for="pAc">機体</label><select id="pAc" data-p="ac">${opts(S.aircraft,p.ac,acName)}</select>
+ <label class="lbl" for="pPl">操縦者</label><select id="pPl" data-p="pilot">${opts(S.pilots,p.pilot,x=>x.name)}</select>
+ <label class="lbl" for="pPm">許可・承認の番号</label><select id="pPm" data-p="permit"><option value="">（なし・不要）</option>${S.permits.map(x=>`<option${x.no===p.permit?" selected":""}>${esc(x.no)}</option>`).join("")}</select>
+ <span class="lbl">立入管理措置</span><div class="chips" data-chips="pKeep">${["あり","なし"].map(x=>`<button type="button" class="chip" aria-pressed="${p.keep===x}" data-v="${x}">${x}</button>`).join("")}</div>
+ <input type="text" id="pKeepTxt" data-p="keepTxt" value="${esc(p.keepTxt)}" style="margin-top:8px;${p.keep==="あり"?"":"display:none"}" placeholder="例：補助者を置き、第三者が入らないよう見張る">
+ <div class="grid2"><div><label class="lbl" for="pHelp">補助者の人数</label><input type="number" id="pHelp" data-p="helpers" value="${esc(p.helpers)}" inputmode="numeric" min="0"></div><div><label class="lbl" for="pIns">保険</label><select id="pIns" data-p="ins"><option value="">（なし）</option>${insList().map(x=>`<option value="${x.id}"${x.id===p.ins?" selected":""}>${esc(x.name||x.no)}</option>`).join("")}</select></div></div>
+ <label class="lbl" for="pMemo">メモ</label><textarea id="pMemo" data-p="memo" placeholder="連絡先、集合場所など">${esc(p.memo)}</textarea>
+ <div class="btns"><button class="btn pri wide" data-act="savePlan">計画を保存する</button></div>
+ <div class="hr"></div>
+ <span class="lbl" style="margin-top:0">DIPS2.0 で通報する</span>
+ <div class="btns" style="margin-top:0"><button class="btn" data-act="copyPlan">入れる内容をコピー</button><a class="btn" style="text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:center;text-align:center" href="https://www.ossportal.dips.mlit.go.jp/portal/top/" target="_blank" rel="noopener">DIPS2.0 を<br>開く</a></div>
+ <label class="lbl" for="pNo">通報したら、受付の番号を残す</label><input type="text" id="pNo" data-p="no" value="${esc(p.no)}" placeholder="DIPS2.0 に出る番号"><p class="foot">下書きをコピーしただけでは、通報は済んでいません。DIPS2.0 で通報し、ほかの人の飛行計画と重ならないかも確かめてください。</p>
+ <span class="lbl">いまの状態</span><div class="chips" data-chips="pStatus">${["下書き","通報済み","飛行済み"].map(x=>`<button type="button" class="chip" aria-pressed="${p.status===x}" data-v="${x}">${x}</button>`).join("")}</div>
+ <div class="btns"><button class="btn" data-act="planPdf">計画書のPDF</button><button class="btn" data-act="planIcs">カレンダーに入れる</button></div>
+ <div class="btns"><button class="btn pri wide" data-act="flyPlan">この計画で飛行を始める</button></div>
+ <div class="btns"><button class="btn ghost" data-act="newPlanBtn">新しい計画</button>${saved?`<button class="btn ghost danger" data-act="delPlan">この計画を消す</button>`:""}</div></div>
+ <div class="card"><h2>計画の一覧</h2>${planList()}</div>`;
+ drawMap();mapBind()};
+function planList(){const a=S.plans.slice().sort((x,y)=>(y.date+y.t1).localeCompare(x.date+x.t1));if(!a.length)return`<p class="empty">保存した計画はまだありません</p>`;
+ return`<ul class="list">${a.map(p=>`<li><button class="rowbtn" data-act="openPlan" data-id="${p.id}"><span class="d">${sl(p.date)}　${esc(p.t1)}〜${esc(p.t2)}</span><span class="m">${esc(p.place||"場所未入力")}　${esc(p.purpose||"")}</span><span class="r"><span class="badge ${p.status==="通報済み"?"ok":p.status==="飛行済み"?"mute":"warn"}">${esc(p.status)}</span></span></button></li>`).join("")}</ul>`}
+function savePlan(quiet){syncPlan();if(!PL.date){toast("飛行の日を入れてください");return false}const i=S.plans.findIndex(x=>x.id===PL.id);const c=JSON.parse(JSON.stringify(PL));delete c.autoMsg;if(i>=0)S.plans[i]=c;else S.plans.push(c);if(PL.place)usePlace(PL.place,PL.lat,PL.lon);save();if(!quiet){R.plan();toast("計画を保存しました")}return true}
+function planText(p){const ac=byId(S.aircraft,p.ac),pl=byId(S.pilots,p.pilot),ins=byId(S.docs,p.ins);return[
+ "飛行日時："+sl(p.date)+"　"+p.t1+"〜"+p.t2,"飛行場所："+(p.place||"")+(p.lat!=null?`（北緯${p.lat.toFixed(5)}　東経${p.lon.toFixed(5)}）`:""),"飛行の目的："+(p.purpose||""),"特定飛行："+(p.special.length?p.special.join("、"):"なし"),"最大高度：地表から"+(p.alt||"—")+"m","最大速度："+(p.spd||"—")+"m/s",
+ "機体："+(ac?ac.reg+(ac.model?"（"+ac.model+"）":""):""),"操縦者："+(pl?pl.name+(pl.lic?"（技能証明 "+pl.lic+"）":""):""),"許可・承認："+(p.permit||"なし"),"立入管理措置："+p.keep+(p.keep==="あり"&&p.keepTxt?"（"+p.keepTxt+"）":""),"補助者："+(p.helpers||0)+"名","保険："+(ins?(ins.name||"")+(ins.no?"（"+ins.no+"）":""):"なし")].concat(p.memo?["メモ："+p.memo]:[])}
+async function copyPlan(){syncPlan();const t="【飛行計画の下書き】\n"+planText(PL).join("\n");try{if(inClaude||!navigator.clipboard)throw 0;await navigator.clipboard.writeText(t);toast("コピーしました。DIPS2.0 に入れてください")}catch(e){openDlg("DIPS2.0 に入れる内容",`<p class="foot" style="margin-top:0">長押しで全部選んでコピーしてください。</p><textarea class="copybox" readonly>${esc(t)}</textarea>`,()=>{const x=$("#dlgB textarea");x.focus();x.select()})}}
+async function planIcs(){syncPlan();const p=PL;if(!p.date){toast("飛行の日を入れてください");return}const f=s=>p.date.replace(/-/g,"")+"T"+(s||"09:00").replace(":","")+"00";
+ toast(await deliver(`飛行計画_${p.date}.ics`,new Blob([icsBuild([{uid:"plan-"+p.id,s:f(p.t1),e:f(p.t2||p.t1),sum:"ドローン飛行　"+(p.purpose||""),loc:p.place||"",desc:planText(p).join("\n"),alarms:["-P1D","-PT2H"]}])],{type:"text/calendar"})))}
+async function planPdf(){syncPlan();const p=PL;try{await document.fonts.ready}catch(e){}const{c,g}=newPage();F(g,6.2,700);g.fillText("飛行計画書",12*MM,16*MM);
+ const rows=planText(p).map(s=>{const i=s.indexOf("：");return[s.slice(0,i),s.slice(i+1)]});const sv=p.sv;
+ if(sv){rows.push(["人口集中地区",sv.did==null?"未確認":sv.did?"中（特定飛行にあたる）":"外（目安）"]);rows.push(["空港等の周辺",sv.air==null?"未確認":sv.air.length?sv.air.slice(0,4).join("、")+(sv.airLim!=null?(sv.airLim<5?"（地表のすぐ上から許可が必要・目安）":`（地表から約${Math.floor(sv.airLim)}mより上は許可が必要・目安。低くても要確認）`):"")+(sv.airMajor?"。進入表面・転移表面の下と空港の敷地の上も飛行禁止。小型無人機等飛行禁止法の対象空港":""):"制限表面の外"]);if(sv.elev!=null)rows.push(["標高","約"+Math.round(sv.elev)+"m"])}
+ if(p.lat!=null&&p.date){const s=sunTimes(p.date,p.lat,p.lon);rows.push(["日の出・日の入り",mm2hm(s.rise)+"　／　"+mm2hm(s.set)+"（計算の目安）"])}
+ if(+p.alt){const t=Math.sqrt(2*p.alt/9.8);rows.push(["落下距離の目安","約"+Math.ceil((+p.spd||0)*t)+"m（高さ"+p.alt+"m・速さ"+(p.spd||0)+"m/s、空気の抵抗と風を入れない計算）"])}
+ rows.push(["通報の受付番号",p.no||""]);
+ const y0=24,rh=Math.min(9.5,168/rows.length);rect(g,12,y0,273,rh*rows.length,.35);line(g,62,y0,62,y0+rh*rows.length);rows.forEach((r,i)=>{const y=y0+rh*i;if(i)line(g,12,y,285,y);cell(g,12,y,50,rh,r[0],{size:2.8,bold:1});cell(g,62,y,223,rh,r[1],{size:3})});
+ footer(g,"飛行計画書（DIPS2.0 での通報の下書き・現場で持ち歩く用）");toast(await deliver(`飛行計画書_${p.date}.pdf`,await pdfFromCanvases([c])))}
+function planToDraft(p){draft={ac:p.ac,pilot:p.pilot,purpose:p.purpose,special:p.special.slice(),permit:p.permit,from:p.place,route:"",plan:p.id,lat:p.lat!=null?p.lat:undefined,lon:p.lon!=null?p.lon:undefined};showSp=false;showAllPur=false;location.hash="#fly";if(cur()==="fly")R.fly();toast("計画の内容を入れました")}
+async function addrSearch(){const q=($("#qAddr").value||"").trim();if(!q)return;const box=$("#addrSugg");box.innerHTML=`<span class="foot">探しています…</span>`;
+ try{const r=await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q));const j=await r.json();if(!j.length){box.innerHTML=`<span class="foot">見つかりませんでした。市区町村から入れてみてください。</span>`;return}
+  box.innerHTML=j.slice(0,6).map(x=>`<button type="button" data-act="addrPick" data-lat="${x.geometry.coordinates[1]}" data-lon="${x.geometry.coordinates[0]}" data-v="${esc(x.properties.title)}">${esc(x.properties.title)}</button>`).join("")}
+ catch(e){box.innerHTML=`<span class="foot">${inClaude?"この画面（Claudeの中）では探せません。":"探せませんでした。電波を確かめてください。"}</span>`}}
+function mapHere(){if(!navigator.geolocation){toast("この端末では位置が使えません");return}toast("位置を調べています…");navigator.geolocation.getCurrentPosition(pos=>{MP.lat=pos.coords.latitude;MP.lon=pos.coords.longitude;MP.z=Math.max(MP.z,16);drawMap();toast("現在地に合わせました")},()=>toast(inClaude?"この画面（Claudeの中）では位置が使えません":"位置が使えませんでした"),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+
+/* ========== 日常点検 ========== */
+let ck=null;
+function newCheck(){const L=S.last;const ac=L.ac||(S.aircraft[0]||{}).id;return{id:uid(),ac,date:today(),place:L.from||"",who:L.pilot||(S.pilots[0]||{}).id,res:{},rem:{},notes:"",post:false}}
+function itemsFor(acId){const a=byId(S.aircraft,acId);return ITEMS.concat((a&&a.extra||[]).filter(Boolean).map(x=>[x,"機体の取扱説明書による"]))}
+R.check=function(){const el=$("#v-check");if(!S.aircraft.length){el.innerHTML=`<div class="card"><h2>日常点検</h2><p class="empty">先に「設定」で機体を登録してください。</p><a class="btn pri wide" href="#setup">設定を開く</a></div>`;return}
+ if(!ck)ck=newCheck();const items=itemsFor(ck.ac);const done=items.filter(i=>ck.res[i[0]]).length;
+ el.innerHTML=`<div class="card"><h2>日常点検記録<small>${done} / ${items.length} 項目</small></h2>
+ <label class="lbl" for="cAc">機体</label><select id="cAc">${opts(S.aircraft,ck.ac,acName)}</select>
+ <div class="grid2"><div><label class="lbl" for="cDate">実施年月日</label><input type="date" id="cDate" value="${esc(ck.date)}"></div><div><label class="lbl" for="cWho">実施者</label><select id="cWho">${opts(S.pilots,ck.who,p=>p.name)}</select></div></div>
+ <label class="lbl" for="cPlace">実施場所</label><input type="text" id="cPlace" value="${esc(ck.place)}" list="dlPlC"><datalist id="dlPlC">${placesSorted().map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>
+ <div class="btns"><button class="btn pri wide" data-act="allOk">すべて正常（異常なし）にする</button></div>
+ <p class="foot">各項目は、押すたびに「正常」→「異常」→「未」と変わります。</p>
+ <div class="items">${items.map(([k,d])=>{const v=ck.res[k]||"";return`<div class="item"><div><b>${esc(k)}</b><span>${esc(d)}</span></div><button type="button" class="res" data-act="cycle" data-k="${esc(k)}" data-v="${esc(v)}">${v||"未"}</button>${v==="異常"?`<input type="text" class="rm" data-rm="${esc(k)}" placeholder="備考（どこがどう異常か）" value="${esc(ck.rem[k]||"")}">`:""}</div>`}).join("")}</div>
+ <label class="check" style="margin-top:10px"><input type="checkbox" id="cPost"${ck.post?" checked":""}> 飛行後点検も行い、異常なし</label>
+ <label class="lbl" for="cNotes">特記事項</label><textarea id="cNotes" placeholder="見つけた不具合など">${esc(ck.notes)}</textarea>
+ <div class="btns"><button class="btn pri wide" data-act="saveCheck">点検を記録する</button></div></div>
+ <div class="card"><h2>最近の点検</h2>${listChecks(5)}</div>`};
+function syncCk(){if(!ck||!$("#cAc"))return;ck.ac=$("#cAc").value;ck.date=$("#cDate").value;ck.who=$("#cWho").value;ck.place=$("#cPlace").value;ck.notes=$("#cNotes").value;ck.post=$("#cPost").checked;document.querySelectorAll("[data-rm]").forEach(i=>ck.rem[i.dataset.rm]=i.value)}
+function saveCheck(){syncCk();const items=itemsFor(ck.ac);const miss=items.filter(i=>!ck.res[i[0]]);if(miss.length){toast(`まだの項目があります（${miss.length}件）`);return}
+ const p=byId(S.pilots,ck.who);ck.wname=p?p.name:"";ck.items=items.map(i=>i[0]);
+ const i=S.checks.findIndex(c=>c.id===ck.id);if(i>=0)S.checks[i]=ck;else S.checks.push(ck);usePlace(ck.place.trim());save();
+ const ng=Object.values(ck.res).includes("異常");ck=null;R.check();toast(ng?"記録しました。異常は点検整備記録にも書いてください":"記録しました")}
+function listChecks(n){const a=S.checks.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,n);if(!a.length)return`<p class="empty">まだありません</p>`;
+ return`<ul class="list">${a.map(c=>{const ac=byId(S.aircraft,c.ac);const ng=Object.values(c.res).filter(v=>v==="異常").length;return`<li><button class="rowbtn" data-act="editCheck" data-id="${c.id}"><span class="d">${esc(c.date.replace(/-/g,"/"))}${ng?`<span class="tag ng">異常 ${ng}</span>`:""}</span><span class="m">${esc(ac?ac.reg:"")}　${esc(c.place)}　${esc(c.wname||"")}</span><span class="r">${ng?"要確認":"正常"}</span></button></li>`}).join("")}</ul>`}
+
+/* ========== 点検整備 ========== */
+R.maint=function(){const el=$("#v-maint");if(!S.aircraft.length){el.innerHTML=`<div class="card"><h2>点検整備</h2><p class="empty">先に「設定」で機体を登録してください。</p><a class="btn pri wide" href="#setup">設定を開く</a></div>`;return}
+ const ac=S.last.ac||S.aircraft[0].id;
+ el.innerHTML=`<div class="card"><h2>点検整備記録<small>修理・部品交換・定期点検など</small></h2>
+ <label class="lbl" for="mAc">機体</label><select id="mAc">${opts(S.aircraft,ac,acName)}</select>
+ <div class="grid2"><div><label class="lbl" for="mDate">実施年月日</label><input type="date" id="mDate" value="${today()}"></div><div><label class="lbl" for="mTotal">総飛行時間（自動）</label><input type="text" id="mTotal" value="${hmm(totals(ac).total)}" inputmode="numeric"></div></div>
+ <p class="foot" style="margin-top:4px">機体認証を受けた機体は「前回の機体認証の検査のための点検整備以降」の時間に直してください。</p>
+ <label class="lbl" for="mDetail">点検、修理、改造及び整備の内容</label><textarea id="mDetail" placeholder="例：プロペラ4枚を交換（交換部品名も書く）"></textarea>
+ <span class="lbl">よく使う内容</span><div class="chips" data-chips="mQuick">${["定期点検","プロペラ交換","バッテリー交換","ファームウェア更新","カメラの取付け","カメラの取卸し","散布装置の取付け","散布装置の取卸し"].map(x=>`<button type="button" class="chip" data-act="mAdd" data-v="${x}">${x}</button>`).join("")}</div>
+ <label class="lbl" for="mReason">実施理由</label><input type="text" id="mReason" placeholder="例：日常点検でプロペラの欠けを発見" list="dlReason"><datalist id="dlReason"><option value="定期点検の時期のため"><option value="日常点検で不具合を発見したため"><option value="メーカーの指示による"><option value="使用目的の変更のため"></datalist>
+ <div class="grid2"><div><label class="lbl" for="mPlace">実施場所</label><input type="text" id="mPlace" value="${esc(S.last.mplace||"")}" list="dlPlM"><datalist id="dlPlM">${placesSorted().map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist></div><div><label class="lbl" for="mWho">実施者</label><input type="text" id="mWho" value="${esc(S.last.mwho||((byId(S.pilots,S.last.pilot)||S.pilots[0]||{}).name||""))}"></div></div>
+ <label class="lbl" for="mRem">備考</label><input type="text" id="mRem">
+ <label class="lbl" for="mNext">次の点検整備の目安の日（入れると「資料」の期限に出ます）</label><input type="date" id="mNext">
+ <div class="btns"><button class="btn pri wide" data-act="saveMaint">点検整備を記録する</button></div></div>
+ <div class="card"><h2>最近の点検整備</h2>${listMaint(5)}</div>`;
+ $("#mAc").onchange=e=>{$("#mTotal").value=hmm(totals(e.target.value).total)}};
+const parseHmm=s=>{s=String(s||"").trim();const m=s.match(/^(\d+)[:：](\d{1,2})$/);if(m)return+m[1]*60+ +m[2];const n=parseFloat(s);return isNaN(n)?0:Math.round(n*60)};
+function saveMaint(){const d=$("#mDetail").value.trim();if(!d){toast("内容を書いてください");return}
+ const m={id:uid(),ac:$("#mAc").value,date:$("#mDate").value,total:parseHmm($("#mTotal").value),detail:d,reason:$("#mReason").value.trim(),place:$("#mPlace").value.trim(),who:$("#mWho").value.trim(),rem:$("#mRem").value.trim(),next:$("#mNext").value};
+ S.maint.push(m);S.last.mplace=m.place;S.last.mwho=m.who;usePlace(m.place);save();R.maint();toast("記録しました")}
+function listMaint(n){const a=S.maint.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,n);if(!a.length)return`<p class="empty">まだありません</p>`;
+ return`<ul class="list">${a.map(m=>{const ac=byId(S.aircraft,m.ac);return`<li><button class="rowbtn" data-act="editMaint" data-id="${m.id}"><span class="d">${esc(m.date.replace(/-/g,"/"))}</span><span class="m">${esc(ac?ac.reg:"")}　${esc(m.detail.slice(0,40))}</span><span class="r">${hmm(m.total)}<small>総飛行時間</small></span></button></li>`}).join("")}</ul>`}
+function editMaint(id){const m=byId(S.maint,id);openDlg("点検整備記録を直す",`<label class="lbl" for="xDate">実施年月日</label><input type="date" id="xDate" value="${esc(m.date)}"><label class="lbl" for="xTotal">総飛行時間</label><input type="text" id="xTotal" value="${hmm(m.total)}"><label class="lbl" for="xDetail">内容</label><textarea id="xDetail">${esc(m.detail)}</textarea><label class="lbl" for="xReason">実施理由</label><input type="text" id="xReason" value="${esc(m.reason)}"><label class="lbl" for="xPlace">実施場所</label><input type="text" id="xPlace" value="${esc(m.place)}"><label class="lbl" for="xWho">実施者</label><input type="text" id="xWho" value="${esc(m.who)}"><label class="lbl" for="xRem">備考</label><input type="text" id="xRem" value="${esc(m.rem)}"><label class="lbl" for="xNext">次の点検整備の目安の日</label><input type="date" id="xNext" value="${esc(m.next||"")}"><div class="btns"><button class="btn pri" data-act="saveEdit">保存</button><button class="btn danger" data-act="delFlight">削除</button></div>`);
+ dlgSave=()=>{Object.assign(m,{date:$("#xDate").value,total:parseHmm($("#xTotal").value),detail:$("#xDetail").value.trim(),reason:$("#xReason").value.trim(),place:$("#xPlace").value.trim(),who:$("#xWho").value.trim(),rem:$("#xRem").value.trim(),next:$("#xNext").value});save();closeDlg();rerender();toast("保存しました")};
+ dlgDel=()=>{const i=S.maint.indexOf(m);S.maint.splice(i,1);save();closeDlg();rerender();toast("削除しました",()=>{S.maint.splice(i,0,m);save();rerender()})}}
+function editCheck(id){const c=byId(S.checks,id);ck=JSON.parse(JSON.stringify(c));location.hash="#check";if(cur()==="check")R.check();setTimeout(()=>toast("内容を直して「点検を記録する」を押してください"),50)}
+function editDefect(id){const d=byId(S.defects,id)||{id:uid(),ac:S.last.ac||(S.aircraft[0]||{}).id,date:today(),item:"",adate:"",action:"",conf:""};const isNew=!byId(S.defects,d.id);
+ openDlg(isNew?"不具合を書く":"不具合と処置",`<label class="lbl" for="qAc">機体</label><select id="qAc">${opts(S.aircraft,d.ac,acName)}</select><label class="lbl" for="qDate">発生年月日</label><input type="date" id="qDate" value="${esc(d.date)}"><label class="lbl" for="qItem">不具合事項</label><textarea id="qItem">${esc(d.item)}</textarea><label class="lbl" for="qAdate">処置年月日</label><input type="date" id="qAdate" value="${esc(d.adate)}"><label class="lbl" for="qAct">処置その他</label><textarea id="qAct">${esc(d.action)}</textarea><label class="lbl" for="qConf">確認者</label><input type="text" id="qConf" value="${esc(d.conf)}"><div class="btns"><button class="btn pri" data-act="saveEdit">保存</button>${isNew?"":`<button class="btn danger" data-act="delFlight">削除</button>`}</div>`);
+ dlgSave=()=>{Object.assign(d,{ac:$("#qAc").value,date:$("#qDate").value,item:$("#qItem").value.trim(),adate:$("#qAdate").value,action:$("#qAct").value.trim(),conf:$("#qConf").value.trim()});if(!d.item){toast("不具合事項を書いてください");return}if(isNew)S.defects.push(d);save();closeDlg();rerender();toast("保存しました")};
+ dlgDel=()=>{const i=S.defects.indexOf(d);S.defects.splice(i,1);save();closeDlg();rerender();toast("削除しました",()=>{S.defects.splice(i,0,d);save();rerender()})}}
+
+/* ========== 記録・書き出し ========== */
+let logTab="flight";let ex={ac:"",from:"",to:""};
+R.log=function(){const el=$("#v-log");renderWarn();
+ if(!ex.ac)ex.ac=S.last.ac||(S.aircraft[0]||{}).id||"";if(!ex.from){const d=new Date();ex.from=ymd(new Date(d.getFullYear(),0,1));ex.to=today()}
+ let body="";
+ if(logTab==="flight"){const fl=S.flights.slice().sort((a,b)=>b.off-a.off);const T={};S.aircraft.forEach(a=>T[a.id]=totals(a.id).map);
+  body=fl.length?`<ul class="list">${fl.slice(0,200).map(f=>{const ac=byId(S.aircraft,f.ac);return`<li><button class="rowbtn" data-act="editFlight" data-id="${f.id}"><span class="d">${dstr(f.off)}　${hm(f.off)}〜${sameDay(f.off,f.on)?"":"翌"}${hm(f.on)}${f.safety?`<span class="tag ng">安全に影響</span>`:""}</span><span class="m">${esc(ac?ac.reg:"")}　${esc(f.pname||"")}　${esc(f.purpose)}${f.special.length?"・"+esc(f.special.join("、")):""}<br>${esc(f.from)}</span><span class="r">${hmm(f.min)}<small>計 ${hmm((T[f.ac]||{})[f.id])}</small></span></button></li>`}).join("")}</ul>`:`<p class="empty">まだ飛行の記録がありません</p>`}
+ else if(logTab==="check")body=listChecks(200);
+ else if(logTab==="maint")body=listMaint(200);
+ else{const ds=S.defects.slice().sort((a,b)=>b.date.localeCompare(a.date));body=`<div class="btns" style="margin:0 0 6px"><button class="btn sm" data-act="newDefect">不具合を書く</button></div>`+(ds.length?`<ul class="list">${ds.map(d=>{const ac=byId(S.aircraft,d.ac);return`<li><button class="rowbtn" data-act="editDefect" data-id="${d.id}"><span class="d">${esc(d.date.replace(/-/g,"/"))}${d.adate?"":`<span class="tag ng">未処置</span>`}</span><span class="m">${esc(ac?ac.reg:"")}　${esc(d.item.slice(0,40))}</span><span class="r">${d.adate?"処置済":"—"}</span></button></li>`}).join("")}</ul>`:`<p class="empty">不具合の記録はありません</p>`)}
+ el.innerHTML=`<div class="card"><h2>記録の一覧<small>押すと直せます</small></h2>
+ <div class="seg">${[["flight","飛行"],["check","日常点検"],["maint","点検整備"],["defect","不具合"]].map(([k,n])=>`<button type="button" data-act="logTab" data-v="${k}" aria-pressed="${logTab===k}">${n}</button>`).join("")}</div>${body}</div>
+ <div class="card"><h2>書き出す<small>国の様式・Excel・CSV</small></h2>
+ <label class="lbl" for="xAc">機体（飛行日誌は機体ごと）</label><select id="xAc">${opts(S.aircraft,ex.ac,acName)}</select>
+ <div class="grid2"><div><label class="lbl" for="xFrom">いつから</label><input type="date" id="xFrom" value="${esc(ex.from)}"></div><div><label class="lbl" for="xTo">いつまで</label><input type="date" id="xTo" value="${esc(ex.to)}"></div></div>
+ <span class="lbl">PDF（国の様式の形・A4横）</span>
+ <div class="btns" style="margin-top:0"><button class="btn pri" data-act="pdf" data-k="1">飛行記録</button><button class="btn pri" data-act="pdf" data-k="2">日常点検記録</button><button class="btn pri" data-act="pdf" data-k="3">点検整備記録</button><button class="btn" data-act="pdf" data-k="all">3つまとめて</button></div>
+ <span class="lbl">表計算（Excelは3つの記録と不具合、CSVは飛行記録）</span>
+ <div class="btns" style="margin-top:0"><button class="btn" data-act="xlsx">Excel</button><button class="btn" data-act="csv">CSV</button></div>
+ <label class="check"><input type="checkbox" id="xShare"${canShare()?"":" disabled"}> 保存せずに、メール・LINEなどへ送る${canShare()?"":"（この画面では使えません）"}</label>
+ <div class="prog" id="xProg"></div></div>
+ <div class="card"><h2>バックアップ<small>機種変更・万一のときに</small></h2>
+ <p class="foot" style="margin-top:0">記録はこのスマホのブラウザの中だけにあり、どこにも送られません。ブラウザのデータを消すと記録も消えるため、ときどき書き出して保管してください。${S.lastBackup?`最後の書き出し：${dstr(S.lastBackup)}`:"まだ書き出していません。"}</p>
+ <div class="btns"><button class="btn pri" data-act="backup">バックアップを書き出す</button><button class="btn" data-act="restore">読み込む</button></div></div>`};
+function rangeOf(){ex.ac=$("#xAc").value;ex.from=$("#xFrom").value;ex.to=$("#xTo").value;const a=fromYmd(ex.from)-864e5/2,b=fromYmd(ex.to)+864e5/2;return{ac:ex.ac,a,b,inR:t=>t>=a&&t<b,inRd:d=>d>=ex.from&&d<=ex.to}}
+const canShare=()=>!inClaude&&!!(navigator.canShare&&navigator.share);
+
+/* ファイルを渡す（Claudeの中→保存の確認 / スマホ→共有 / それ以外→ダウンロード） */
+let dl=null;if(inClaude){window.claude.use("downloads").then(x=>{dl=x}).catch(()=>{})}
+async function deliver(name,blob){const share=$("#xShare")&&$("#xShare").checked;
+ if(share&&canShare()){const file=new File([blob],name,{type:blob.type});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return"送りました"}catch(e){if(e.name==="AbortError")return"送るのをやめました"}}}
+ if(inClaude){if(!dl){return"この画面ではファイルを保存できません"}try{await dl.save({filename:name,data:blob});return"保存しました："+name}catch(e){return e&&e.code==="declined"?"保存をやめました":"保存できませんでした（"+(e&&e.code||"不明")+"）"}}
+ const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return"保存しました："+name}
+const fileStamp=()=>{const d=new Date();return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())};
+
+/* ---------- 書き出し用のデータ ---------- */
+function flightRows(r){const T=totals(r.ac).map;return S.flights.filter(f=>f.ac===r.ac&&r.inR(f.off)).sort((a,b)=>a.off-b.off).map(f=>({f,total:T[f.id]}))}
+/* 国のガイドラインの書き方「目的（特定飛行の種類）」に合わせる */
+function overview(f){let s=f.purpose+(f.special&&f.special.length?"（"+f.special.join("、")+"）":"");if(f.route)s+="／経路："+f.route;if(f.permit)s+="／許可・承認："+f.permit;return s}
+const pilotCell=f=>(f.pname||"")+(f.plic?"\n（技能証明 "+f.plic+"）":"");
+const onTime=f=>(sameDay(f.off,f.on)?"":"翌")+hm(f.on);
+function acSummary(a){const s=[];s.push("種類："+(a.kind||"—")+(a.model?"　型式："+a.model:""));if(a.tc)s.push("型式認証書番号："+a.tc);if(a.cc||a.cn)s.push("機体認証："+(a.cc||"")+" "+(a.cn||""));s.push("設計製造者："+(a.maker||"—")+"　製造番号："+(a.serial||"—"));return s.join("　／　")}
+
+/* ---------- PDF（画面で描いて画像にし、PDFに入れる） ---------- */
+const MM=9;const PW=297,PH=210;
+function newPage(){const c=document.createElement("canvas");c.width=PW*MM;c.height=PH*MM;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#000";g.strokeStyle="#000";g.textBaseline="middle";return{c,g}}
+const F=(g,sz,w)=>{g.font=`${w||400} ${sz*MM}px "Yu Gothic","Hiragino Sans","Meiryo","Noto Sans JP",sans-serif`};
+function rect(g,x,y,w,h,lw){g.lineWidth=(lw||.25)*MM;g.strokeRect(x*MM,y*MM,w*MM,h*MM)}
+function line(g,x1,y1,x2,y2,lw){g.lineWidth=(lw||.25)*MM;g.beginPath();g.moveTo(x1*MM,y1*MM);g.lineTo(x2*MM,y2*MM);g.stroke()}
+function wrap(g,text,maxW){const out=[];String(text||"").split("\n").forEach(par=>{let l="";for(const ch of par){if(g.measureText(l+ch).width>maxW&&l){out.push(l);l=ch}else l+=ch}out.push(l)});return out}
+function cell(g,x,y,w,h,text,o){o=o||{};const pad=1.2;let sz=o.size||2.9;const maxW=(w-pad*2)*MM;let lines;
+ for(;;){F(g,sz,o.bold?700:400);lines=wrap(g,text,maxW);if(lines.length*sz*1.25<=h-0.6||sz<=1.5)break;sz-=.15}
+ const lh=sz*1.25;const tot=lines.length*lh;let yy=y+(h-tot)/2+lh/2;
+ lines.forEach(t=>{const tw=g.measureText(t).width/MM;const xx=o.align==="center"?x+(w-tw)/2:o.align==="right"?x+w-pad-tw:x+pad;g.fillText(t,xx*MM,yy*MM);yy+=lh})}
+function header(g,title,reg,no,a){rect(g,12,9,100,11,.35);line(g,52,9,52,20);cell(g,12,9,40,11,"無人航空機の登録記号",{size:2.7,align:"center"});cell(g,52,9,60,11,reg,{size:4,bold:1,align:"center"});
+ F(g,5.2,700);const tw=g.measureText(title).width/MM;g.fillText(title,(PW/2-tw/2+18)*MM,14.5*MM);cell(g,250,9,35,11,"（No. "+no+"）",{size:3,align:"right"});
+ if(a){cell(g,12,21.5,273,5,acSummary(a),{size:2.5})}}
+function footer(g,txt){F(g,2.2);g.fillStyle="#555";g.fillText(txt,12*MM,203*MM);const s="出力日 "+dstr(Date.now())+"　KFJ ドローン手帳";const tw=g.measureText(s).width/MM;g.fillText(s,(285-tw)*MM,203*MM);g.fillStyle="#000"}
+function drawForm1(a,rows,defs){const pages=[];const n=Math.max(1,Math.ceil(rows.length/14),Math.ceil(defs.length/5));
+ const cols=[["飛行\n年月日",22],["飛行させた者\nの氏名",34],["飛行概要",62],["離陸場所",30],["着陸場所",30],["離陸\n時刻",13],["着陸\n時刻",13],["飛行\n時間",15],["総飛行\n時間",17],["飛行の安全に影響\nのあった事項",37]];
+ for(let p=0;p<n;p++){const{c,g}=newPage();header(g,"無人航空機の飛行記録",a.reg,p+1,a);
+  let x=12,y=28;const hh=10,rh=7.7;rect(g,12,y,273,hh+rh*14,.35);cols.forEach(([t,w],i)=>{cell(g,x,y,w,hh,t,{size:2.6,align:"center"});if(i)line(g,x,y,x,y+hh+rh*14);x+=w});
+  line(g,12,y+hh,285,y+hh,.35);
+  for(let r=0;r<14;r++){const yy=y+hh+rh*r;if(r)line(g,12,yy,285,yy);const it=rows[p*14+r];if(!it)continue;const f=it.f;
+   const v=[dstr(f.off),pilotCell(f),overview(f),f.from,f.to,hm(f.off),onTime(f),hmm(f.min),hmm(it.total),f.safety||"なし"];
+   let xx=12;cols.forEach(([t,w],i)=>{cell(g,xx,yy,w,rh,v[i],{size:i===2||i===9?2.5:2.7,align:i>=5&&i<=8?"center":"left"});xx+=w})}
+  const y2=y+hh+rh*14+4;const dc=[["発生年月日",22],["不具合事項",88],["処置年月日",22],["処置その他",95],["確認者",38]];const dh=6,drh=7;
+  rect(g,12,y2,273,dh+drh*5,.35);cell(g,12,y2,8,dh+drh*5,"記\n事",{size:2.8,align:"center"});line(g,20,y2,20,y2+dh+drh*5);
+  x=20;dc.forEach(([t,w],i)=>{cell(g,x,y2,w,dh,t,{size:2.5,align:"center"});if(i)line(g,x,y2,x,y2+dh+drh*5);x+=w});line(g,20,y2+dh,285,y2+dh);
+  for(let r=0;r<5;r++){const yy=y2+dh+drh*r;if(r)line(g,20,yy,285,yy);const d=defs[p*5+r];if(!d)continue;const v=[d.date.replace(/-/g,"/"),d.item,(d.adate||"").replace(/-/g,"/"),d.action,d.conf];let xx=20;dc.forEach(([t,w],i)=>{cell(g,xx,yy,w,drh,v[i],{size:2.6,align:i===0||i===2?"center":"left"});xx+=w})}
+  footer(g,"飛行日誌（飛行記録）　無人航空機の飛行日誌の取扱要領 様式1に相当");pages.push(c)}
+ return pages}
+function drawForm2(a,checks){const pages=[];const list=checks.length?checks:[null];
+ list.forEach((k,pi)=>{const{c,g}=newPage();header(g,"無人航空機の日常点検記録",a.reg,pi+1,a);
+  const y=30,hh=8,rh=8.3;const cols=[["点検項目",206],["結果",24],["備考",43]];rect(g,12,y,273,hh+rh*13,.35);
+  cell(g,12,y,206,hh,"点検項目",{size:2.8,align:"center"});line(g,218,y,218,y+hh+rh*13);cell(g,218,y,24,hh,"結果",{size:2.8,align:"center"});line(g,242,y,242,y+hh+rh*13);cell(g,242,y,43,hh,"備考",{size:2.8,align:"center"});line(g,12,y+hh,285,y+hh,.35);line(g,58,y+hh,58,y+hh+rh*13);
+  const its=k?itemsFor(k.ac).filter(i=>(k.items||[]).includes(i[0])||k.res[i[0]]):ITEMS;
+  for(let r=0;r<13;r++){const yy=y+hh+rh*r;if(r)line(g,12,yy,285,yy);const it=its[r];if(!it)continue;cell(g,12,yy,46,rh,it[0],{size:2.8});cell(g,58,yy,160,rh,it[1],{size:2.8});if(k){cell(g,218,yy,24,rh,k.res[it[0]]||"",{size:3,align:"center",bold:1});cell(g,242,yy,43,rh,k.rem[it[0]]||"",{size:2.5})}}
+  const y3=y+hh+rh*13;rect(g,12,y3,273,17,.35);cell(g,12,y3,30,6,"特記事項",{size:2.8});
+  if(k){const nt=[k.post?"飛行後点検：異常なし":"",k.notes].filter(Boolean).join("\n");cell(g,14,y3+5,269,12,nt,{size:2.7})}
+  const y4=y3+17;rect(g,12,y4,273,15,.35);line(g,103,y4,103,y4+15);line(g,194,y4,194,y4+15);line(g,12,y4+6,285,y4+6);
+  cell(g,12,y4,91,6,"実施場所",{size:2.7});cell(g,103,y4,91,6,"実施年月日",{size:2.7});cell(g,194,y4,91,6,"実施者",{size:2.7});
+  if(k){cell(g,12,y4+6,91,9,k.place,{size:2.9});cell(g,103,y4+6,91,9,k.date.replace(/-/g,"/"),{size:3,align:"center"});cell(g,194,y4+6,91,9,k.wname||"",{size:3,align:"center"})}
+  footer(g,"飛行日誌（日常点検記録）　無人航空機の飛行日誌の取扱要領 様式2に相当");pages.push(c)});return pages}
+function drawForm3(a,ms){const rowsAll=[];ms.forEach(m=>{rowsAll.push(null);rowsAll.push(m)});rowsAll.push(null);
+ const per=12;const n=Math.max(1,Math.ceil(rowsAll.length/per));const pages=[];
+ const cols=[["実施年月日",25],["総飛行時間※",24],["点検、修理、改造及び整備の内容",78],["実施理由",52],["実施場所",34],["実施者",28],["備考",32]];
+ for(let p=0;p<n;p++){const{c,g}=newPage();header(g,"無人航空機の点検整備記録",a.reg,p+1,a);const y=29,hh=9,rh=11.6;
+  rect(g,12,y,273,hh+rh*per,.35);let x=12;cols.forEach(([t,w],i)=>{cell(g,x,y,w,hh,t,{size:2.6,align:"center"});if(i)line(g,x,y,x,y+hh+rh*per);x+=w});line(g,12,y+hh,285,y+hh,.35);
+  for(let r=0;r<per;r++){const yy=y+hh+rh*r;if(r)line(g,12,yy,285,yy);const idx=p*per+r;if(idx>=rowsAll.length)continue;const m=rowsAll[idx];
+   if(!m){if(ms.length){F(g,3.4);g.fillText("〆",14*MM,(yy+rh/2)*MM)}continue}
+   const v=[m.date.replace(/-/g,"/"),hmm(m.total),m.detail,m.reason,m.place,m.who,m.rem];let xx=12;cols.forEach(([t,w],i)=>{cell(g,xx,yy,w,rh,v[i],{size:2.6,align:i<2?"center":"left"});xx+=w})}
+  cell(g,12,y+hh+rh*per+1,273,7,"※前回の機体認証を受検するにあたり実施した点検整備以降の総飛行時間を記入する。機体認証を受けていない無人航空機は、点検整備作業を実施した時点での総飛行時間を記入するものとする。",{size:2.3});
+  footer(g,"飛行日誌（点検整備記録）　無人航空機の飛行日誌の取扱要領 様式3に相当");pages.push(c)}
+ return pages}
+async function pdfFromCanvases(cs,prog){const enc=new TextEncoder();const parts=[];let len=0;const offs=[];
+ const push=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};
+ const obj=(n,body)=>{offs[n]=len;push(n+" 0 obj\n");body();push("\nendobj\n")};
+ push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");const N=cs.length;const kids=[];for(let i=0;i<N;i++)kids.push((3+i*3)+" 0 R");
+ obj(1,()=>push("<< /Type /Catalog /Pages 2 0 R >>"));obj(2,()=>push(`<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${N} >>`));
+ for(let i=0;i<N;i++){prog&&prog(`PDFを作っています… ${i+1} / ${N} ページ`);const c=cs[i];const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));const jpg=new Uint8Array(await blob.arrayBuffer());
+  const pn=3+i*3,cn=pn+1,im=pn+2;const W=841.89,H=595.28;const cmd=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  obj(pn,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${cn} 0 R >>`));
+  obj(cn,()=>push(`<< /Length ${cmd.length} >>\nstream\n${cmd}\nendstream`));
+  obj(im,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);push(jpg);push("\nendstream")})}
+ const total=3+N*3;const xref=len;let x=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+ push(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);return new Blob(parts,{type:"application/pdf"})}
+async function exportPdf(k){const r=rangeOf();const a=byId(S.aircraft,r.ac);if(!a){toast("機体を選んでください");return}const pr=t=>{$("#xProg").textContent=t};
+ pr("PDFを作っています…");await new Promise(x=>setTimeout(x,30));
+ try{await document.fonts.ready}catch(e){}
+ let cs=[];if(k==="1"||k==="all")cs=cs.concat(drawForm1(a,flightRows(r),S.defects.filter(d=>d.ac===r.ac&&r.inRd(d.date)).sort((x,y)=>x.date.localeCompare(y.date))));
+ if(k==="2"||k==="all")cs=cs.concat(drawForm2(a,S.checks.filter(c=>c.ac===r.ac&&r.inRd(c.date)).sort((x,y)=>x.date.localeCompare(y.date))));
+ if(k==="3"||k==="all")cs=cs.concat(drawForm3(a,S.maint.filter(m=>m.ac===r.ac&&r.inRd(m.date)).sort((x,y)=>x.date.localeCompare(y.date))));
+ const blob=await pdfFromCanvases(cs,pr);const nm={"1":"飛行記録","2":"日常点検記録","3":"点検整備記録","all":"飛行日誌"}[k];
+ pr(await deliver(`${nm}_${a.reg}_${fileStamp()}.pdf`,blob))}
+
+/* ---------- CSV と Excel ---------- */
+const FH=["登録記号","飛行年月日","飛行させた者の氏名","技能証明書番号","飛行の目的","経路・経由地","特定飛行","許可・承認の番号","離陸場所","離陸時刻","着陸場所","着陸時刻","飛行時間","飛行時間（分）","総飛行時間","飛行の安全に影響のあった事項"];
+function flightTable(r){const a=byId(S.aircraft,r.ac);return flightRows(r).map(({f,total})=>[a.reg,dstr(f.off),f.pname||"",f.plic||"",f.purpose,f.route||"",(f.special||[]).join("、"),f.permit||"",f.from,hm(f.off),f.to,onTime(f),hmm(f.min),f.min,hmm(total),f.safety||"なし"])}
+function checkTable(r){const a=byId(S.aircraft,r.ac);const its=itemsFor(r.ac).map(i=>i[0]);return{head:["登録記号","実施年月日","実施場所","実施者"].concat(its,["備考","特記事項"]),rows:S.checks.filter(c=>c.ac===r.ac&&r.inRd(c.date)).sort((x,y)=>x.date.localeCompare(y.date)).map(c=>[a.reg,c.date.replace(/-/g,"/"),c.place,c.wname||""].concat(its.map(i=>c.res[i]||""),[Object.entries(c.rem).filter(e=>e[1]).map(e=>e[0]+"："+e[1]).join("、"),[c.post?"飛行後点検：異常なし":"",c.notes].filter(Boolean).join("　")]))}}
+function maintTable(r){const a=byId(S.aircraft,r.ac);return{head:["登録記号","実施年月日","総飛行時間","点検、修理、改造及び整備の内容","実施理由","実施場所","実施者","備考"],rows:S.maint.filter(m=>m.ac===r.ac&&r.inRd(m.date)).sort((x,y)=>x.date.localeCompare(y.date)).map(m=>[a.reg,m.date.replace(/-/g,"/"),hmm(m.total),m.detail,m.reason,m.place,m.who,m.rem])}}
+function defTable(r){const a=byId(S.aircraft,r.ac);return{head:["登録記号","発生年月日","不具合事項","処置年月日","処置その他","確認者"],rows:S.defects.filter(d=>d.ac===r.ac&&r.inRd(d.date)).map(d=>[a.reg,d.date.replace(/-/g,"/"),d.item,(d.adate||"").replace(/-/g,"/"),d.action,d.conf])}}
+const csvq=v=>{v=String(v==null?"":v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+async function exportCsv(){const r=rangeOf();const a=byId(S.aircraft,r.ac);if(!a)return;const rows=[FH].concat(flightTable(r));const txt="﻿"+rows.map(x=>x.map(csvq).join(",")).join("\r\n");
+ $("#xProg").textContent=await deliver(`飛行記録_${a.reg}_${fileStamp()}.csv`,new Blob([txt],{type:"text/csv"}))}
+/* 小さなZIP（無圧縮）でExcelを作る */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder();const parts=[],cen=[];let off=0;
+ files.forEach(([name,str])=>{const nb=enc.encode(name),db=enc.encode(str),crc=crc32(db);const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,db);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length});
+ const cl=cen.reduce((s,b)=>s+b.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+ return new Blob(parts.concat(cen,[new Uint8Array(e.buffer)]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+const xesc=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"");
+function colName(i){let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function sheetXml(head,rows,widths){const all=[head].concat(rows);const sd=all.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=colName(ci)+(ri+1);const st=ri===0?' s="1"':' s="2"';return typeof v==="number"?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xesc(v)}</t></is></c>`}).join("")}</row>`).join("");
+ return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${head.map((h,i)=>`<col min="${i+1}" max="${i+1}" width="${widths&&widths[i]||Math.min(40,Math.max(10,String(h).length*2.2))}" customWidth="1"/>`).join("")}</cols><sheetData>${sd}</sheetData><pageSetup orientation="landscape" paperSize="9"/></worksheet>`}
+async function exportXlsx(){const r=rangeOf();const a=byId(S.aircraft,r.ac);if(!a)return;
+ const sh=[["飛行記録",FH,flightTable(r),[14,12,14,16,12,18,24,20,24,8,24,8,8,10,10,24]],["日常点検記録"].concat(Object.values(checkTable(r))),["点検整備記録"].concat(Object.values(maintTable(r)),[[14,12,10,40,30,18,14,24]]),["不具合"].concat(Object.values(defTable(r)),[[14,12,40,12,40,14]]),["機体の概要",["項目","内容"],[["登録記号",a.reg],["種類",a.kind||""],["型式",a.model||""],["型式認証書番号",a.tc||""],["機体認証の区分",a.cc||""],["機体認証書番号",a.cn||""],["設計製造者",a.maker||""],["製造番号",a.serial||""],["総飛行時間（出力時）",hmm(totals(a.id).total)],["期間",ex.from.replace(/-/g,"/")+" 〜 "+ex.to.replace(/-/g,"/")]],[22,40]]];
+ const files=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sh.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+  ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sh.map((s,i)=>`<sheet name="${xesc(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+  ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sh.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sh.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+  ["xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Yu Gothic"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Yu Gothic"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B1F3A"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBFC7D2"/></left><right style="thin"><color rgb="FFBFC7D2"/></right><top style="thin"><color rgb="FFBFC7D2"/></top><bottom style="thin"><color rgb="FFBFC7D2"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="標準" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]]
+  .concat(sh.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(s[1],s[2],s[3])]));
+ $("#xProg").textContent=await deliver(`飛行日誌_${a.reg}_${fileStamp()}.xlsx`,zip(files))}
+const b2d=b=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ng(r.error);r.readAsDataURL(b)});
+async function backup(){$("#xProg").textContent="バックアップを作っています…";const files={};try{for(const[k,v]of await fallEntries())files[k]={name:v.name,type:v.type,data:await b2d(v.blob)}}catch(e){}
+ const data=JSON.stringify({app:"KFJ飛行日誌",v:2,exported:new Date().toISOString(),data:Object.assign({},S,{active:null}),files});
+ const msg=await deliver(`ドローン手帳_バックアップ_${fileStamp()}.json`,new Blob([data],{type:"application/json"}));if(/保存しました|送りました/.test(msg)){S.lastBackup=Date.now();save()}$("#xProg").textContent=msg;R.log()}
+$("#fileIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(x){toast("読み込めませんでした（形式が違います）");return}
+ const d=j&&j.data;if(!d||!Array.isArray(d.flights)){toast("飛行日誌のバックアップではありません");return}
+ openDlg("バックアップを読み込む",`<p style="margin-top:0">ファイルの中身：飛行 ${d.flights.length}件、日常点検 ${(d.checks||[]).length}件、点検整備 ${(d.maint||[]).length}件</p><p class="foot">「合わせる」は今の記録を残したまま足します（同じ記録は重ねません）。「置き換える」は今の記録を消して、ファイルの内容にします。</p><div class="btns"><button class="btn pri" data-act="mergeIn">合わせる</button><button class="btn danger" data-act="replaceIn">置き換える</button></div>`);
+ pendingImport=d;pendingFiles=j.files||null};
+let pendingFiles=null;
+async function importFiles(){const fs=pendingFiles;pendingFiles=null;if(!fs)return;for(const k of Object.keys(fs)){try{const x=fs[k];const bin=atob(x.data.split(",")[1]||"");const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const blob=new Blob([u8],{type:x.type});await fput(k,{name:x.name,type:x.type,blob})}catch(e){}}}
+let pendingImport=null;
+function doImport(replace){const d=pendingImport;if(!d)return;if(replace){S=Object.assign(blank(),d,{active:S.active})}else{["aircraft","pilots","places","permits","flights","defects","checks","maint","docs","plans"].forEach(k=>{const have=new Set(S[k].map(x=>x.id));(d[k]||[]).forEach(x=>{if(!have.has(x.id))S[k].push(x)})});(d.purposes||[]).forEach(p=>{if(!S.purposes.includes(p))S.purposes.push(p)})}
+ pendingImport=null;save();closeDlg();importFiles().then(()=>{rerender();toast("読み込みました")})}
+
+/* ========== 設定 ========== */
+R.setup=function(){const el=$("#v-setup");
+ el.innerHTML=`<div class="card"><h2>機体<small>飛行日誌は機体ごと</small></h2>${S.aircraft.length?`<ul class="list">${S.aircraft.map(a=>`<li><button class="rowbtn" data-act="editAc" data-id="${a.id}"><span class="d">${esc(a.reg)}</span><span class="m">${esc([a.nick,a.model,a.maker].filter(Boolean).join("・"))}</span><span class="r">${hmm(totals(a.id).total)}<small>総飛行時間</small></span></button></li>`).join("")}</ul>`:`<p class="empty">まだありません</p>`}<div class="btns"><button class="btn" data-act="addAc">機体を追加</button></div></div>
+ <div class="card"><h2>操縦者</h2>${S.pilots.length?`<ul class="list">${S.pilots.map(p=>`<li><button class="rowbtn" data-act="editPilot" data-id="${p.id}"><span class="d">${esc(p.name)}</span><span class="m">${p.lic?"技能証明書番号 "+esc(p.lic):"技能証明なし"}</span><span class="r"></span></button></li>`).join("")}</ul>`:`<p class="empty">まだありません</p>`}<div class="btns"><button class="btn" data-act="addPilot">操縦者を追加</button></div></div>
+ <div class="card"><h2>許可書・保険など</h2><p class="foot" style="margin-top:0">許可・承認書、技能証明の期限、保険は「資料」で登録します。</p><div class="btns"><a class="btn" href="#docs" style="text-decoration:none">資料を開く</a></div></div>
+ <div class="card"><h2>よく行く場所</h2>${S.places.length?`<ul class="list">${placesSorted().map(p=>`<li><button class="rowbtn" data-act="editPlace" data-id="${p.id}"><span class="d">${esc(p.name)}</span><span class="m">${p.n||0}回${p.lat!=null?"　位置あり":""}</span><span class="r"></span></button></li>`).join("")}</ul>`:`<p class="empty">飛行を記録すると自動で増えます</p>`}<div class="btns"><button class="btn" data-act="addPlace">場所を追加</button></div></div>
+ <div class="card"><h2>飛行の目的の並び</h2><p class="foot" style="margin-top:0">使った順に前へ来ます。いらない目的は押して消せます。</p><div class="chips">${S.purposes.map(p=>`<button type="button" class="chip" data-act="delPurpose" data-v="${esc(p)}">${esc(p)}　×</button>`).join("")}</div><div class="loc"><input type="text" id="newPur" placeholder="目的を足す"><button class="btn" data-act="addPurpose">足す</button></div></div>
+ <div class="card"><h2>このアプリについて</h2><a class="rowbtn" href="https://droneschool.kofuji.co.jp/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin:0 0 10px"><img src="kfj-logo.png" alt="" width="40" height="40" style="border-radius:6px;flex:0 0 auto"><span><b>作ったところ：KFJドローンスクール</b><br><small>droneschool.kofuji.co.jp を開く</small></span></a><p class="foot" style="margin-top:0">国土交通省「無人航空機の飛行日誌の取扱要領」の様式1〜3（飛行記録・日常点検記録・点検整備記録）の項目に合わせています。記録・写真はこのスマホのブラウザの中だけに保存し、KFJ を含め、どこにも送りません。場所を調べるときだけ、その位置（緯度・経度）を国土地理院（地図・住所・標高・人口集中地区・空港等の周辺）に送ります。天気は気象庁の地域ごとの予報を読み込むだけで、位置は送りません。名前や記録は送りません。</p>
+ <p class="foot">人口集中地区は令和2年国勢調査、空港等の周辺は国土地理院「空港等の周辺空域」のデータです。結果は目安で、許可が要るかどうかの最終の判断は、国土交通省の案内と DIPS2.0 で確かめてください。</p>
+ <p class="foot">飛行計画の通報は「計画」で下書きを作り、<a href="https://www.ossportal.dips.mlit.go.jp/portal/top/" target="_blank" rel="noopener">DIPS2.0</a> で行ってください（ossportal.dips.mlit.go.jp）。</p>
+ <div class="btns"><button class="btn" data-act="sample">見本データを入れる</button><button class="btn danger" data-act="wipe">すべて消す</button></div></div>`};
+function acDlg(a){const isNew=!a;a=a||{id:uid(),reg:"",nick:"",kind:KINDS[0],model:"",maker:"",serial:"",tc:"",cc:"",cn:"",base:0,extra:[]};
+ openDlg(isNew?"機体を登録":"機体を直す",`<label class="lbl" for="aReg">登録記号（必須）</label><input type="text" id="aReg" value="${esc(a.reg)}" placeholder="例：JU から始まる記号" autocapitalize="characters">
+ <label class="lbl" for="aNick">呼び名（任意）</label><input type="text" id="aNick" value="${esc(a.nick)}" placeholder="例：1号機">
+ <label class="lbl" for="aKind">種類</label><select id="aKind">${KINDS.map(k=>`<option${k===a.kind?" selected":""}>${k}</option>`).join("")}</select>
+ <div class="grid2"><div><label class="lbl" for="aMaker">設計製造者</label><input type="text" id="aMaker" value="${esc(a.maker)}"></div><div><label class="lbl" for="aSerial">製造番号</label><input type="text" id="aSerial" value="${esc(a.serial)}"></div></div>
+ <label class="lbl" for="aModel">型式（名称）</label><input type="text" id="aModel" value="${esc(a.model)}">
+ <label class="lbl" for="aTc">型式認証書番号（受けている場合）</label><input type="text" id="aTc" value="${esc(a.tc)}">
+ <div class="grid2"><div><label class="lbl" for="aCc">機体認証の区分</label><select id="aCc">${["","第一種","第二種"].map(k=>`<option value="${k}"${k===a.cc?" selected":""}>${k||"受けていない"}</option>`).join("")}</select></div><div><label class="lbl" for="aCn">機体認証書番号</label><input type="text" id="aCn" value="${esc(a.cn)}"></div></div>
+ <label class="lbl" for="aRegU">登録の有効期限（登録は3年ごとに更新）</label><input type="date" id="aRegU" value="${esc(a.regUntil||"")}">
+ <label class="lbl" for="aBase">このアプリを使う前の総飛行時間（時:分）</label><input type="text" id="aBase" value="${hmm(a.base)}" inputmode="numeric">
+ <label class="lbl" for="aExtra">メーカー指定の追加の点検項目（1行に1つ・4つまで）</label><textarea id="aExtra">${esc((a.extra||[]).join("\n"))}</textarea>
+ ${attHtml(a)}
+ <div class="btns"><button class="btn pri" data-act="saveEdit">保存</button>${isNew?"":`<button class="btn danger" data-act="delFlight">削除</button>`}</div>`);
+ dlgSave=()=>{const reg=$("#aReg").value.trim().toUpperCase();if(!reg){toast("登録記号を入れてください");return}Object.assign(a,{reg,nick:$("#aNick").value.trim(),kind:$("#aKind").value,maker:$("#aMaker").value.trim(),serial:$("#aSerial").value.trim(),model:$("#aModel").value.trim(),tc:$("#aTc").value.trim(),cc:$("#aCc").value,cn:$("#aCn").value.trim(),base:parseHmm($("#aBase").value),regUntil:$("#aRegU").value,extra:$("#aExtra").value.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,4)});
+  if(isNew){S.aircraft.push(a);if(!S.last.ac)S.last.ac=a.id}closeDlg();attCommit(a).then(()=>{save();rerender();toast("保存しました")})};
+ dlgDel=()=>{if(S.flights.some(f=>f.ac===a.id)){toast("記録がある機体は消せません（先に記録を書き出してください）");return}S.aircraft.splice(S.aircraft.indexOf(a),1);save();closeDlg();rerender()}}
+const LIMS=["目視内限定","昼間限定","最大離陸重量25kg未満限定"];
+function pilotDlg(p){const isNew=!p;p=p||{id:uid(),name:"",lic:""};openDlg(isNew?"操縦者を登録":"操縦者を直す",`<label class="lbl" for="pName">氏名</label><input type="text" id="pName" value="${esc(p.name)}"><label class="lbl" for="pLic">無人航空機操縦者技能証明書番号（ある場合）</label><input type="text" id="pLic" value="${esc(p.lic)}" inputmode="numeric">
+ <div class="grid2"><div><label class="lbl" for="pCls">区分</label><select id="pCls">${["","一等","二等"].map(k=>`<option value="${k}"${k===(p.lclass||"")?" selected":""}>${k?k+"無人航空機操縦士":"—"}</option>`).join("")}</select></div><div><label class="lbl" for="pUntil">有効期限</label><input type="date" id="pUntil" value="${esc(p.licUntil||"")}"></div></div>
+ <span class="lbl">限定</span>${LIMS.map(k=>`<label class="check"><input type="checkbox" data-lim="${k}"${(p.lim||[]).includes(k)?" checked":""}> ${k}</label>`).join("")}
+ ${attHtml(p)}
+ <div class="btns"><button class="btn pri" data-act="saveEdit">保存</button>${isNew?"":`<button class="btn danger" data-act="delFlight">削除</button>`}</div>`);
+ dlgSave=()=>{const n=$("#pName").value.trim();if(!n){toast("氏名を入れてください");return}p.name=n;p.lic=$("#pLic").value.trim();p.lclass=$("#pCls").value;p.licUntil=$("#pUntil").value;p.lim=[...document.querySelectorAll("[data-lim]:checked")].map(x=>x.dataset.lim);if(isNew){S.pilots.push(p);if(!S.last.pilot)S.last.pilot=p.id}closeDlg();attCommit(p).then(()=>{save();rerender();toast("保存しました")})};
+ dlgDel=()=>{S.pilots.splice(S.pilots.indexOf(p),1);save();closeDlg();rerender()}}
+function permitDlg(p){const isNew=!p;p=p||{id:uid(),no:"",memo:"",from:"",until:""};openDlg(isNew?"許可・承認書":"許可・承認書を直す",`<label class="lbl" for="kNo">許可・承認の番号</label><input type="text" id="kNo" value="${esc(p.no)}" placeholder="例：国空航第〇〇〇〇号"><label class="lbl" for="kMemo">中身のメモ</label><input type="text" id="kMemo" value="${esc(p.memo)}" placeholder="例：全国包括 DID・夜間・目視外"><div class="grid2"><div><label class="lbl" for="kFrom">はじまり</label><input type="date" id="kFrom" value="${esc(p.from||"")}"></div><div><label class="lbl" for="kUntil">期限</label><input type="date" id="kUntil" value="${esc(p.until)}"></div></div>${attHtml(p)}<div class="btns"><button class="btn pri" data-act="saveEdit">保存</button>${isNew?"":`<button class="btn danger" data-act="delFlight">削除</button>`}</div>`);
+ dlgSave=()=>{p.no=$("#kNo").value.trim();if(!p.no){toast("番号を入れてください");return}p.memo=$("#kMemo").value.trim();p.from=$("#kFrom").value;p.until=$("#kUntil").value;if(isNew)S.permits.push(p);closeDlg();attCommit(p).then(()=>{save();rerender();toast("保存しました")})};dlgDel=()=>{S.permits.splice(S.permits.indexOf(p),1);if(p.file)fdel(p.id).catch(()=>{});save();closeDlg();rerender()}}
+function placeDlg(p){const isNew=!p;p=p||{id:uid(),name:"",n:0};openDlg(isNew?"場所を追加":"場所を直す",`<label class="lbl" for="lName">場所</label><div class="loc"><input type="text" id="lName" value="${esc(p.name)}" placeholder="都道府県＋市区町村＋町名、または〇〇運動場など"><button class="btn" data-act="geo" data-target="lName">現在地</button></div><div class="sugg" id="geoSugg2"></div><div class="btns"><button class="btn pri" data-act="saveEdit">保存</button>${isNew?"":`<button class="btn danger" data-act="delFlight">削除</button>`}</div>`);
+ dlgSave=()=>{p.name=$("#lName").value.trim();if(!p.name)return;if(draft.lat!=null&&isNew){p.lat=draft.lat;p.lon=draft.lon}if(isNew){p.t=Date.now();S.places.push(p)}save();closeDlg();rerender()};dlgDel=()=>{S.places.splice(S.places.indexOf(p),1);save();closeDlg();rerender()}}
+
+/* 見本データ（名前・番号はすべて見本） */
+function sample(){const a={id:uid(),reg:"JUSAMPLE0001",nick:"見本機",kind:KINDS[0],model:"見本型式 X-100",maker:"見本メーカー",serial:"SN-000001",tc:"",cc:"",cn:"",base:12*60+30,extra:[]};
+ const p={id:uid(),name:"見本 太郎",lic:"0000000001"},p2_={id:uid(),name:"見本 花子",lic:""};
+ S.aircraft.push(a);S.pilots.push(p,p2_);const pm={id:uid(),no:"国空航第00000号（見本）",memo:"見本の包括許可・承認",until:""};S.permits.push(pm);
+ const P1="見本グラウンド（〇〇県〇〇市）",P2="〇〇県〇〇市〇〇町 河川敷";usePlace(P1);usePlace(P2);
+ const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+ const mk=(n,h,m,dur,pl,pur,sp,from,safety)=>{const d=day(n);d.setHours(h,m,0,0);const off=d.getTime(),on=off+dur*60000;S.flights.push({id:uid(),ac:a.id,pilot:pl.id,pname:pl.name,plic:pl.lic,purpose:pur,special:sp,permit:sp.length?pm.no:"",route:"",from,to:from,off,on,min:dur,safety:safety||""})};
+ mk(6,9,40,12,p,"訓練",[],P1);mk(6,10,15,14,p,"訓練",["目視外"],P1);mk(4,13,5,9,p2_,"空撮",[],P2);mk(2,17,20,11,p,"訓練",["夜間"],P1,"");mk(1,10,0,18,p,"インフラ点検・保守",["人又は物件から30m未満"],P2,"突風で機体が流され、操縦で立て直した。飛行前後とも機体に異常なし。");
+ [6,4,2,1].forEach(n=>{const res={};ITEMS.forEach(i=>res[i[0]]="正常");S.checks.push({id:uid(),ac:a.id,date:ymd(day(n)),place:n===4||n===1?P2:P1,who:n===4?p2_.id:p.id,wname:n===4?p2_.name:p.name,res,rem:{},notes:"",post:true,items:ITEMS.map(i=>i[0])})});
+ S.defects.push({id:uid(),ac:a.id,date:ymd(day(4)),item:"プロペラ1枚の先に小さな欠け",adate:ymd(day(3)),action:"プロペラ4枚を新品に交換",conf:"見本 太郎"});
+ S.maint.push({id:uid(),ac:a.id,date:ymd(day(3)),total:12*60+30+35,detail:"プロペラ4枚を交換（交換部品：プロペラ 見本品番 P-01）",reason:"日常点検でプロペラの欠けを発見したため",place:"見本スクール 整備室",who:"見本 太郎",rem:"次回の定期点検は3か月後"});
+ const fut=n=>ymd(Date.now()+n*864e5);
+ a.regUntil=fut(420);p.lclass="二等";p.licUntil=fut(980);p.lim=["目視内限定"];pm.from=fut(-345);pm.until=fut(20);S.maint[S.maint.length-1].next=fut(85);
+ const ins={id:uid(),type:"保険",name:"見本 ドローン賠償責任保険",no:"見本-000000",from:fut(-200),until:fut(165),memo:"対人・対物 見本"};S.docs.push(ins);
+ S.plans.push({id:uid(),date:fut(3),t1:"09:30",t2:"11:00",purpose:"空撮",special:[],alt:"60",spd:"10",ac:a.id,pilot:p.id,permit:"",keep:"あり",keepTxt:"補助者を置き、第三者が入らないよう見張る",helpers:"1",ins:ins.id,memo:"見本の計画です",place:P2,lat:null,lon:null,sv:null,no:"",status:"下書き"});
+ S.last={ac:a.id,pilot:p.id,purpose:"訓練",special:[],permit:"",from:P1};bump(S.purposes,"訓練");save();rerender();toast("見本データを入れました")}
+
+/* ========== ダイアログ・お知らせ ========== */
+let dlgSave=null,dlgDel=null;
+function openDlg(h,body,after){attPend=null;$("#dlgH").textContent=h;$("#dlgB").innerHTML=body+`<div class="btns"><button class="btn ghost" data-act="closeDlg">閉じる</button></div>`;const d=$("#dlg");if(!d.open)d.showModal();d.scrollTop=0;$("#dlgH").focus();after&&after()}
+function closeDlg(){const d=$("#dlg");if(d.open)d.close();dlgSave=dlgDel=null}
+let toastT=0,undoFn=null;function toast(t,undo){$("#toastT").textContent=t;undoFn=undo||null;$("#toastB").style.display=undo?"":"none";$("#toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("#toast").classList.remove("on"),undo?6000:3200)}
+$("#toastB").onclick=()=>{undoFn&&undoFn();undoFn=null;$("#toast").classList.remove("on")};
+function ask(h,msg,okLabel,fn){openDlg(h,`<p style="margin-top:0">${msg}</p><div class="btns"><button class="btn danger" id="askOk">${okLabel}</button></div>`,()=>{$("#askOk").onclick=()=>{closeDlg();fn()}})}
+
+/* ========== 押したときの動き ========== */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act],[data-chips] .chip");if(!b)return;
+ const chipBox=b.closest("[data-chips]");
+ if(chipBox&&!b.dataset.act){const k=chipBox.dataset.chips;
+  if(k==="purpose"){draft.purpose=b.dataset.v;chipBox.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b))}
+  else if(k==="special"){const v=b.dataset.v;const i=draft.special.indexOf(v);i>=0?draft.special.splice(i,1):draft.special.push(v);if(draft.special.length&&!draft.permit&&S.permits.length)draft.permit=S.permits[0].no;syncDraftInputs();R.fly()}
+  else if(k==="eSpecial"){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")}
+  else if(k==="eSafe"){chipBox.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));$("#eSafety").style.display=b.dataset.v?"":"none";if(b.dataset.v)$("#eSafety").focus()}
+  else if(k==="pSpecial"&&PL){const v=b.dataset.v,i=PL.special.indexOf(v);i>=0?PL.special.splice(i,1):PL.special.push(v);b.setAttribute("aria-pressed",i<0);if(i<0&&!PL.permit&&S.permits.length){PL.permit=S.permits[0].no;const s=$("#pPm");if(s)s.value=PL.permit}}
+  else if(k==="pKeep"&&PL){PL.keep=b.dataset.v;chipBox.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));$("#pKeepTxt").style.display=PL.keep==="あり"?"":"none"}
+  else if(k==="pStatus"&&PL){PL.status=b.dataset.v;chipBox.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b))}
+  return}
+ const act=b.dataset.act;const id=b.dataset.id;
+ ({takeoff,land,
+  morePur:()=>{syncDraftInputs();showAllPur=true;R.fly()},toggleSp:()=>{syncDraftInputs();showSp=!showSp;R.fly()},
+  cancelFly:()=>ask("離陸を取り消す","今の飛行を記録せずに取り消します。","取り消す",()=>{S.active=null;save();R.fly()}),
+  geo:()=>geo(b.dataset.target),
+  pick:()=>{const t=document.getElementById(b.dataset.target);if(t){t.value=b.dataset.v;if(b.dataset.target==="fFrom")draft.from=b.dataset.v}},
+  manualFlight:()=>{syncDraftInputs();editFlight(null,true)},editFlight:()=>editFlight(id),
+  saveLand:()=>dlgSave&&dlgSave(),saveEdit:()=>dlgSave&&dlgSave(),delFlight:()=>dlgDel&&ask("削除する","この記録を削除します。","削除する",dlgDel),
+  sameTo:()=>{$("#eTo").value=S.active?S.active.from:""},
+  closeDlg,
+  allOk:()=>{syncCk();itemsFor(ck.ac).forEach(i=>ck.res[i[0]]="正常");R.check()},
+  cycle:()=>{syncCk();const k=b.dataset.k;const v=ck.res[k]||"";ck.res[k]=v===""?"正常":v==="正常"?"異常":"";if(!ck.res[k])delete ck.res[k];R.check()},
+  saveCheck,editCheck:()=>editCheck(id),
+  saveMaint,editMaint:()=>editMaint(id),mAdd:()=>{const t=$("#mDetail");t.value=(t.value?t.value+"、":"")+b.dataset.v},
+  logTab:()=>{logTab=b.dataset.v;R.log()},newDefect:()=>editDefect(null),editDefect:()=>editDefect(id),
+  pdf:()=>exportPdf(b.dataset.k).catch(err=>{$("#xProg").textContent="PDFを作れませんでした："+err.message}),
+  xlsx:()=>exportXlsx().catch(err=>{$("#xProg").textContent="作れませんでした："+err.message}),
+  csv:()=>exportCsv(),backup,restore:()=>$("#fileIn").click(),mergeIn:()=>doImport(false),replaceIn:()=>ask("置き換える","今の記録をすべて消して、ファイルの内容にします。","置き換える",()=>doImport(true)),
+  addAc:()=>acDlg(null),editAc:()=>acDlg(byId(S.aircraft,id)),addPilot:()=>pilotDlg(null),editPilot:()=>pilotDlg(byId(S.pilots,id)),
+  addPermit:()=>permitDlg(null),editPermit:()=>permitDlg(byId(S.permits,id)),addPlace:()=>placeDlg(null),editPlace:()=>placeDlg(byId(S.places,id)),
+  delPurpose:()=>{S.purposes=S.purposes.filter(p=>p!==b.dataset.v);save();R.setup()},addPurpose:()=>{const v=$("#newPur").value.trim();if(v&&!S.purposes.includes(v)){S.purposes.push(v);save();R.setup()}},
+  sample:()=>{sample();location.hash="#fly"},
+  addDoc:()=>docDlg(null),editDoc:()=>docDlg(byId(S.docs,id)),showDocs,icsAll,
+  attPick:()=>$("#attIn").click(),attView:()=>attView(id),attDel:()=>{attPend="del";const n=$("#attNm");if(n)n.textContent="外します（保存すると外れます）"},closeV:()=>{const d=$("#dlg2");d&&d.open&&d.close()},
+  zin:()=>zoomBy(1),zout:()=>zoomBy(-1),mapPhoto:()=>{MP.photo=!MP.photo;b.textContent=MP.photo?"地図":"写真";drawMap()},mapHere,survey,addrSearch,
+  addrPick:()=>{MP.lat=+b.dataset.lat;MP.lon=+b.dataset.lon;MP.z=16;drawMap();$("#addrSugg").innerHTML="";if(PL&&(!PL.place||PL.placeAuto)){syncPlan();PL.place=b.dataset.v;PL.placeAuto=1;const i=$("#pPlace");if(i)i.value=PL.place}toast("地図を合わせました。「この場所を調べる」を押してください")},
+  savePlan:()=>savePlan(),copyPlan,planIcs,planPdf:()=>planPdf().catch(e=>toast("PDFを作れませんでした")),
+  flyPlan:()=>{if(savePlan(true))planToDraft(PL)},usePlan:()=>{const p=byId(S.plans,id);if(p)planToDraft(p)},
+  newPlanBtn:()=>{PL=newPlan();SV=null;airGeo=null;R.plan();window.scrollTo(0,0)},
+  openPlan:()=>{const p=byId(S.plans,id);if(!p)return;PL=JSON.parse(JSON.stringify(p));SV=null;if(p.lat!=null){MP.lat=p.lat;MP.lon=p.lon;MP.z=Math.max(MP.z,15)}R.plan();window.scrollTo(0,0)},
+  delPlan:()=>ask("計画を消す","この計画を消します。","消す",()=>{const i=S.plans.findIndex(x=>x.id===PL.id);const old=S.plans[i];if(i>=0)S.plans.splice(i,1);save();PL=newPlan();SV=null;R.plan();toast("消しました",()=>{S.plans.splice(i,0,old);save();PL=JSON.parse(JSON.stringify(old));R.plan()})}),
+  wipe:()=>ask("すべて消す","このスマホの中の記録をすべて消します。元に戻せません。先にバックアップを書き出してください。","すべて消す",()=>{S=blank();save();draft={};ck=null;PL=null;SV=null;fallEntries().then(es=>es.forEach(([k])=>fdel(k).catch(()=>{}))).catch(()=>{});rerender()})
+ })[act]?.()});
+function syncDraftInputs(){const g=id=>document.getElementById(id);if(g("fFrom"))draft.from=g("fFrom").value.trim();if(g("fRoute"))draft.route=g("fRoute").value.trim()}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.f){draft[t.dataset.f]=t.value;if(t.dataset.f==="ac"){S.last.ac=t.value;save();syncDraftInputs();R.fly();renderHdr()}else if(t.dataset.f==="pilot"||t.dataset.f==="permit"){syncDraftInputs();R.fly()}}
+ if(t.dataset.p){syncPlan();if(t.dataset.p==="date"||t.dataset.p==="t1"||t.dataset.p==="t2"){autoSpecial();R.plan()}else if(t.dataset.p==="alt"||t.dataset.p==="spd"){const fb=$("#fallBox");if(fb)fb.innerHTML=fallHtml()}}
+ if(t.id==="windLim"){S.prefs.wind=+t.value||5;save();R.plan()}
+ if(t.id==="cAc"){syncCk();ck.res={};ck.rem={};R.check()}
+ if(t.id==="xAc"||t.id==="xFrom"||t.id==="xTo"){ex.ac=$("#xAc").value;ex.from=$("#xFrom").value;ex.to=$("#xTo").value}});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.f==="from"||t.dataset.f==="route")draft[t.dataset.f]=t.value;if(t.dataset.p&&PL){PL[t.dataset.p]=t.value;if(t.dataset.p==="place")PL.placeAuto=0;if(t.dataset.p==="alt"||t.dataset.p==="spd"){const fb=$("#fallBox");if(fb)fb.innerHTML=fallHtml()}}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="qAddr"){e.preventDefault();addrSearch()}});
+
+/* オフラインで動くようにする（ホームページに置いたとき） */
+if("serviceWorker" in navigator&&!inClaude&&window.isSecureContext){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+route();
+}
+</script>
+</body>
+</html>
